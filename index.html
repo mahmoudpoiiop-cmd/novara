@@ -526,7 +526,7 @@ return {SK,HC,CC,BG,N,D,P,svg,uri};
 
 const cuAn=()=>{try{return S.set.avAnim!==0}catch(e){return true}};
 const AVP={'🦁':'cu:2.3.2.0.0.0.0.0.0.0.0','🚀':'cu:1.1.0.3.1.0.0.5.1.0.1','🌙':'cu:4.5.0.0.0.1.0.2.6.0.5','🦋':'cu:0.5.9.1.0.0.0.0.9.0.6','🔥':'cu:3.8.5.1.1.0.2.5.0.1.4','🎧':'cu:5.4.1.0.3.4.0.1.3.0.7','🐼':'cu:1.2.7.0.0.2.0.3.4.0.9','👑':'cu:2.10.7.0.0.0.0.4.5.0.3'};
-const AV=a=>{a=a||'';if(a.slice(0,3)==='av:')a='🦁';if(AVP[a])a=AVP[a];if(a.slice(0,3)==='pa:'){const u=window.PAV&&window.PAV[a.slice(3)];return u?`<img src="${u}" alt="">`:'🐲'}if(a.slice(0,3)==='cu:')return `<img src="${CU.uri(a,cuAn())}" alt="">`;return /^https?:/.test(a)?`<img src="${esc(a)}" alt="">`:esc(a||'👤')};
+const AV=a=>{a=a||'';if(a.slice(0,3)==='av:')a='🦁';if(AVP[a])a=AVP[a];if(a.slice(0,3)==='pa:'){const u=window.PAV&&window.PAV[a.slice(3)];return u?(window.pavW&&/^https?:/.test(u)?pavW(a.slice(3),u):`<img src="${u}" alt="">`):'🐲'}if(a.slice(0,3)==='cu:')return `<img src="${CU.uri(a,cuAn())}" alt="">`;return /^https?:/.test(a)?`<img src="${esc(a)}" alt="">`:esc(a||'👤')};
 const BK=[{t:'ليلة الظلال',c:'رعب',x:`انقطعت الكهرباء عن القرية في منتصف الليل. أمسكت سلمى شمعة وخرجت لتتفقد الباب الخلفي.
 
 سمعت خطوات خفيفة في الممر، خطوات تشبه خطواتها تماماً. توقفت، فتوقفت الخطوات. تقدمت، فتقدمت معها.
@@ -2541,7 +2541,7 @@ const _dp2=doPub;doPub=async function(k){const bar=$('cp_bar'),btn=$('cp_go');if
 </script>
 <script>
 /* ===== build id (shown in settings so you can verify which version your phone is running) ===== */
-window.NV_BUILD='v51 · 2026-12-19';
+window.NV_BUILD='v52 · 2026-12-19';
 (function(){const _d=drawer;drawer=function(){const r=_d.apply(this,arguments);try{if(ds==='set'&&$('dr')&&!$('dr').querySelector('.nvbuild'))$('dr').insertAdjacentHTML('beforeend','<div class="mu nvbuild" style="text-align:center;margin:14px 0 6px;font-size:12px">نسخة التطبيق: '+NV_BUILD+'</div>')}catch(e){}return r};console.info('NOVARA build',NV_BUILD)})();
 </script>
 <script>
@@ -3763,8 +3763,8 @@ async function ncApply(){
  if(s===undefined){CVS[id]='';try{const r=await sb.from('profiles').select('cover_style').eq('id',id).maybeSingle();if(!r.error&&r.data)CVS[id]=r.data.cover_style||''}catch(e){}s=CVS[id]}
  if(!el.isConnected)return;
  let d=el.querySelector(':scope>.cvp');
- if(s&&OK.test(s)){if(!d){d=document.createElement('div');el.insertBefore(d,el.firstChild)}d.className='cvp '+(PCI[s]?'cvi':'cvp-'+s);d.style.backgroundImage=PCI[s]?'url("'+PCI[s]+'")':'';const v=el.querySelector('video.cvv');if(v)v.remove();const o=el.querySelector('.cvo');if(o)o.remove();el.querySelectorAll('svg.deco').forEach(x=>x.style.display='none');el.style.background='none'}
- else if(d)d.remove();
+ if(s&&OK.test(s)){if(!d){d=document.createElement('div');el.insertBefore(d,el.firstChild)}d.className='cvp '+(PCI[s]?'cvi':'cvp-'+s);d.style.backgroundImage=PCI[s]?'url("'+PCI[s]+'")':'';{let f=el.querySelector(':scope>.fx');const h=window.cvFx?cvFx(s):'';if(h){if(!f){f=document.createElement('div');f.className='fx';d.after(f)}if(f.dataset.k!==s){f.dataset.k=s;f.innerHTML=h}}else if(f)f.remove()}const v=el.querySelector('video.cvv');if(v)v.remove();const o=el.querySelector('.cvo');if(o)o.remove();el.querySelectorAll('svg.deco').forEach(x=>x.style.display='none');el.style.background='none'}
+ else{if(d)d.remove();const f0=el.querySelector(':scope>.fx');if(f0)f0.remove()}
  const l=await bgOf(id);if(!el.isConnected)return;
  let b=el.querySelector(':scope>.nvbg');if(!b){b=document.createElement('div');b.className='nvbg';el.appendChild(b)}
  b.onclick=()=>NGr.ach(id);
@@ -3778,7 +3778,7 @@ function dailyHtml(s){const n=s.days||0;let g='';for(let i=1;i<=30;i++)g+='<div 
 
 /* ---- shop (names + covers) ---- */
 const nsPrev=id=>'<span class="nsn ns-'+id+'" style="font-size:15px;font-weight:700">نوفارا</span>';
-const cvPrev=(id,h)=>'<div style="position:relative;height:'+(h||46)+'px;border-radius:12px;overflow:hidden;margin:0 auto 6px"><div class="cvp '+(PCI[id]?'cvi" style="background-image:url(\''+PCI[id]+'\')':'cvp-'+id)+'"></div></div>';
+const cvPrev=(id,h)=>'<div style="position:relative;height:'+(h||46)+'px;border-radius:12px;overflow:hidden;margin:0 auto 6px"><div class="cvp '+(PCI[id]?'cvi" style="background-image:url(\''+PCI[id]+'\')':'cvp-'+id)+'"></div>'+(window.cvFx?'<div class=fx>'+cvFx(id)+'</div>':'')+'</div>';
 const cur=()=>ST.tab==='n'?(prof&&prof.name_style):(prof&&prof.cover_style);
 const items=()=>ST.tab==='n'?ST.n:ST.c, own=()=>ST.tab==='n'?ST.on:ST.oc;
 const selI=()=>items().find(x=>x.id===ST.sel);
@@ -3858,6 +3858,75 @@ window.NBx={async open(pid){const r=await sb.from('boost_plans').select('*').eq(
  async buy(){const pl=PL.find(p=>p.id===S.sel);if(!pl)return;const r=await sb.rpc('boost_post',{pid:S.pid,plan:pl.id});
   if(r.error){const m=String(r.error.message);toast(m.includes('no coins')?'رصيدك ما بيكفي':m.includes('not yours')?'بس صاحب المنشور بيقدر يميّزه':'صار خطأ، جرّب مرة ثانية');try{loadWallet()}catch(e){}return}
   const d=r.data||{};if(C.w&&d.coins!=null)C.w.coins=d.coins;try{hdr()}catch(e){}C.bst=C.bst||{};if(d.ends_at)C.bst[S.pid]=d.ends_at;C.bstT=Date.now();closeSheet();toast('⭐ تم تمييز منشورك');try{await loadPosts();render()}catch(e){}}};
+})();
+</script>
+<script>
+/* ===== v52: live effects — animated covers + glowing avatars (not reproducible from a gallery photo) ===== */
+(function(){
+if(window.cvFx)return;
+const css=document.createElement('style');css.textContent=`
+.fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.fx::after{content:'';position:absolute;inset:-20% -60%;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.18) 50%,transparent 58%);animation:fxsw 7s ease-in-out infinite}
+@keyframes fxsw{0%{transform:translateX(-60%)}60%,100%{transform:translateX(60%)}}
+.fx i{position:absolute;display:block}
+.fx .sn{left:var(--l);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.88;animation:fxsn var(--t) linear var(--d) infinite}
+@keyframes fxsn{from{top:-6%;transform:translateX(0)}to{top:106%;transform:translateX(var(--x))}}
+.fx .pt{left:var(--l);width:9px;height:11px;border-radius:100% 0 100% 0;background:linear-gradient(135deg,#ffe0ea,#ff8fb1);opacity:.92;animation:fxpt var(--t) linear var(--d) infinite}
+@keyframes fxpt{from{top:-10%;transform:translateX(0) rotate(0)}to{top:108%;transform:translateX(var(--x)) rotate(540deg)}}
+.fx .gd{left:var(--l);width:var(--s);height:var(--s);border-radius:50%;background:#fde68a;box-shadow:0 0 6px 2px rgba(251,191,36,.8);opacity:0;animation:fxgd var(--t) ease-in var(--d) infinite}
+@keyframes fxgd{0%{bottom:-6%;opacity:0}15%{opacity:1}100%{bottom:104%;opacity:0;transform:translateX(var(--x))}}
+.fx .st{left:var(--l);top:var(--tp);width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 5px #fff;animation:fxst var(--t) ease-in-out var(--d) infinite}
+@keyframes fxst{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}
+.fx .sh{top:5%;left:-10%;width:74px;height:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(24deg);opacity:0;animation:fxsh 6.5s ease-in infinite}
+@keyframes fxsh{0%{left:-10%;top:5%;opacity:0}3%{opacity:1}13%{left:75%;top:48%;opacity:0}100%{opacity:0}}
+.fx .rn{left:var(--l);width:1px;height:17px;background:linear-gradient(transparent,rgba(190,230,255,.85));transform:rotate(14deg);animation:fxrn var(--t) linear var(--d) infinite}
+@keyframes fxrn{from{top:-14%}to{top:114%}}
+.fx .fl{inset:0;background:radial-gradient(circle at 72% 28%,rgba(236,72,153,.6),rgba(56,189,248,.25) 45%,transparent 70%);opacity:0;animation:fxfl 5.5s steps(1) infinite}
+@keyframes fxfl{0%,88%{opacity:0}89%{opacity:1}91%{opacity:.12}93%{opacity:.85}100%{opacity:0}}
+.fx .fg{left:-35%;width:95%;height:70%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.4),transparent 70%);filter:blur(10px);animation:fxfg 17s ease-in-out infinite alternate}
+@keyframes fxfg{to{transform:translateX(75%)}}
+.fx .au{left:-20%;top:-12%;width:140%;height:62%;background:linear-gradient(100deg,transparent,rgba(52,211,153,.6),rgba(34,211,238,.5),rgba(167,139,250,.55),transparent);filter:blur(14px);mix-blend-mode:screen;animation:fxau 9s ease-in-out infinite alternate}
+@keyframes fxau{from{transform:skewY(-6deg) translateX(-9%);opacity:.45}to{transform:skewY(4deg) translateX(9%);opacity:1}}
+.fx .ry{left:50%;top:-90%;width:220%;height:280%;margin-left:-110%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,236,170,0) 0 8deg,rgba(255,236,170,.11) 8deg 12deg);mix-blend-mode:screen;animation:fxry 45s linear infinite}
+@keyframes fxry{to{transform:rotate(360deg)}}
+.fx .sd{left:-4%;top:var(--tp);width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,230,180,.85);animation:fxsd var(--t) linear var(--d) infinite}
+@keyframes fxsd{to{left:104%}}
+.av:has(>.pav){overflow:visible!important}
+.pav{position:relative;display:block;width:100%;height:100%;border-radius:50%}
+.pav::before{content:'';position:absolute;inset:-1px;border-radius:50%;background:conic-gradient(var(--c1),var(--c2),var(--c1),var(--c2),var(--c1));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));animation:pavr 5s linear infinite;z-index:2}
+@keyframes pavr{to{transform:rotate(360deg)}}
+.pav::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 9px var(--c1),0 0 20px var(--c2);opacity:.75;animation:pavg 2.4s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+@keyframes pavg{from{opacity:.35}to{opacity:.95}}
+.av .pav img{position:absolute!important;inset:4px!important;width:calc(100% - 8px)!important;height:calc(100% - 8px)!important;border-radius:50%!important;object-fit:cover!important;filter:saturate(1.22) contrast(1.07);animation:pavz 7s ease-in-out infinite alternate;z-index:1}
+@keyframes pavz{to{transform:scale(1.06)}}
+.pavf{position:absolute;inset:4px;border-radius:50%;overflow:hidden;pointer-events:none;z-index:3}
+.pavf::after{content:'';position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 44%,rgba(255,255,255,.28) 50%,transparent 56%);animation:fxsw 5.5s ease-in-out infinite}
+.pavf i{position:absolute;display:block;left:var(--l);width:var(--s);height:var(--s);border-radius:50%;background:var(--c2);box-shadow:0 0 5px 1px var(--c1);opacity:0;animation:fxgd var(--t) ease-in var(--d) infinite}
+.pavf i.sf{background:#fff;box-shadow:0 0 4px #fff;bottom:auto;top:var(--tp);animation:fxst var(--t) ease-in-out var(--d) infinite}
+`;document.head.appendChild(css);
+
+function rnd(seed){let s=seed||1;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+const hash=id=>[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;
+const G={
+ snow:r=>`<i class=sn style="--l:${(r()*100).toFixed(0)}%;--s:${(2+r()*3).toFixed(1)}px;--t:${(6+r()*6).toFixed(1)}s;--d:-${(r()*10).toFixed(1)}s;--x:${((r()-.5)*40).toFixed(0)}px"></i>`,
+ petal:r=>`<i class=pt style="--l:${(r()*100).toFixed(0)}%;--t:${(7+r()*6).toFixed(1)}s;--d:-${(r()*12).toFixed(1)}s;--x:${((r()-.3)*90).toFixed(0)}px"></i>`,
+ gold:r=>`<i class=gd style="--l:${(r()*100).toFixed(0)}%;--s:${(2+r()*3).toFixed(1)}px;--t:${(5+r()*5).toFixed(1)}s;--d:-${(r()*9).toFixed(1)}s;--x:${((r()-.5)*30).toFixed(0)}px"></i>`,
+ star:r=>`<i class=st style="--l:${(r()*100).toFixed(0)}%;--tp:${(r()*75).toFixed(0)}%;--s:${(1+r()*2).toFixed(1)}px;--t:${(2+r()*3).toFixed(1)}s;--d:-${(r()*4).toFixed(1)}s"></i>`,
+ rain:r=>`<i class=rn style="--l:${(r()*104).toFixed(0)}%;--t:${(.5+r()*.5).toFixed(2)}s;--d:-${(r()*1).toFixed(2)}s"></i>`,
+ dust:r=>`<i class=sd style="--tp:${(r()*100).toFixed(0)}%;--s:${(1+r()*2).toFixed(1)}px;--t:${(3+r()*4).toFixed(1)}s;--d:-${(r()*6).toFixed(1)}s"></i>`,
+ shoot:()=>'<i class=sh></i><i class=sh style="animation-delay:-3.2s;top:20%"></i>',
+ flash:()=>'<i class=fl></i>',
+ fog:()=>'<i class=fg style="top:38%"></i><i class=fg style="top:56%;animation-delay:-8s;animation-duration:22s"></i>',
+ aurora:()=>'<i class=au></i><i class=au style="top:6%;animation-delay:-4s;opacity:.7"></i>',
+ rays:()=>'<i class=ry></i>'};
+const CFX={auroraphoto:'aurora star:14 shoot',milkyway:'star:34 shoot',sunsetsea:'rays gold:12',duneglow:'dust:24 rays',sakurapond:'petal:16',neonrain:'rain:36 flash',moraine:'fog gold:8',
+ damascus:'gold:24 rays',himalaya:'snow:28 rays',dolomites:'fog gold:8',joshuatree:'star:36 shoot',sakuraroad:'petal:20',goldenhour:'gold:22 rays'};
+window.cvFx=function(id){const c=CFX[id];if(!c)return'';const r=rnd(hash(id));return c.split(' ').map(x=>{const[k,n]=x.split(':');const g=G[k];if(!g)return'';let o='';for(let i=0;i<(+n||1);i++)o+=g(r);return o}).join('')};
+
+const PX={wolfphoto:['#7dd3fc','#e0f2fe','s'],lionphoto:['#f59e0b','#fde68a','e'],eaglephoto:['#d4a017','#fff3b0','e'],tigerphoto:['#ef4444','#fbbf24','e'],foxphoto:['#f97316','#fdba74','e'],owlphoto:['#a78bfa','#f0abfc','s'],gazellephoto:['#d4a017','#fbbf24','e']};
+window.pavW=function(id,u){const p=PX[id];if(!p)return`<img src="${u}" alt="">`;const r=rnd(hash(id));let f='';
+ for(let i=0;i<9;i++)f+=p[2]==='s'?`<i class=sf style="--l:${(10+r()*80).toFixed(0)}%;--tp:${(8+r()*80).toFixed(0)}%;--s:${(1.5+r()*2).toFixed(1)}px;--t:${(2+r()*3).toFixed(1)}s;--d:-${(r()*4).toFixed(1)}s"></i>`:`<i style="--l:${(14+r()*72).toFixed(0)}%;--s:${(2+r()*2.5).toFixed(1)}px;--t:${(3+r()*3).toFixed(1)}s;--d:-${(r()*6).toFixed(1)}s;bottom:-6%"></i>`;
+ return`<span class=pav style="--c1:${p[0]};--c2:${p[1]}"><img src="${u}" alt=""><b class=pavf>${f}</b></span>`};
 })();
 </script>
 </body></html>
