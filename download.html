@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تنزيل تطبيق نوفارا</title>
+<meta name="theme-color" content="#0F766E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#f3faf8;--fg:#10231f;--card:#fff;--p:#0f766e}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1a18;--fg:#e8f4f1;--card:#152724;--p:#14897f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:0 auto;padding:40px 18px}
+img{width:112px;height:112px;border-radius:26px}
+h1{margin:12px 0 4px;font-size:32px}
+.b{display:block;box-sizing:border-box;width:100%;padding:15px;margin:12px 0;border:0;border-radius:14px;background:var(--p);color:#fff;font:700 18px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.o{background:none;border:2px solid var(--p);color:inherit}
+.c{background:var(--card);border-radius:14px;padding:6px 18px;margin-top:18px;text-align:start}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-192.png" alt="شعار نوفارا">
+<h1>نوفارا</h1>
+<p>منشورات وقصص وريلز ومحادثات ومكالمات بتطبيق واحد.</p>
+<a class="b" id="apk" href="novara.apk" download hidden>تنزيل لأندرويد (APK)</a>
+<button class="b" id="ins">ثبّت التطبيق</button>
+<a class="b o" href="./">افتح بالمتصفح</a>
+<p id="msg" role="status"></p>
+<div class="c"><p><b>أندرويد (Chrome)</b><br>القائمة ⋮ ثم "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".</p></div>
+<div class="c"><p><b>آيفون (Safari)</b><br>زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".</p></div>
+</main>
+<script>
+let ev=null;const $=id=>document.getElementById(id);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+addEventListener('appinstalled',()=>{$('msg').textContent='تم تثبيت نوفارا ✅'});
+$('ins').onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null}else $('msg').textContent='اتبع الخطوات تحت حسب جوالك. وإذا فتحت الرابط من جوا واتساب أو فيسبوك، افتحه بالمتصفح.'};
+fetch('novara.apk',{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)$('apk').hidden=false}).catch(()=>{});
+</script>
+</body>
+</html>
