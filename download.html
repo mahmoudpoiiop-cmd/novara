@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحميل تطبيق نوفارا</title>
+<meta name="theme-color" content="#e0286f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sun:#ff9a3c; --rose:#e0286f; --dusk:#4a1d96;
+    --ink:#120a26; --ink-2:#1d1238; --line:#3a2766;
+    --gold:#ffc928; --gold-deep:#f0a500; --text:#f6efff; --muted:#b9a8dd;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{min-height:100%}
+  body{
+    font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text);
+    background:linear-gradient(165deg,var(--sun) 0%,var(--rose) 42%,var(--dusk) 100%) fixed;
+    display:flex;justify-content:center;padding:28px 16px 40px;
+    line-height:1.7;
+  }
+  main{width:100%;max-width:440px}
+  .card{
+    background:var(--ink);
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:30px 22px 26px;
+    text-align:center;
+  }
+  .logo{width:104px;height:104px;border-radius:24px;display:block;margin:0 auto 16px}
+  h1{font-size:2rem;font-weight:800;letter-spacing:.02em}
+  .tag{color:var(--muted);margin-top:2px}
+  .dl{
+    display:block;margin:26px 0 8px;
+    background:linear-gradient(180deg,var(--gold) 0%,var(--gold-deep) 100%);
+    color:#2a1700;text-decoration:none;
+    font-size:1.35rem;font-weight:800;
+    padding:17px 20px;border-radius:18px;
+    box-shadow:0 8px 26px rgba(255,201,40,.28);
+    transition:transform .15s ease;
+  }
+  .dl:active{transform:scale(.98)}
+  .dl:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .meta{color:var(--muted);font-size:.9rem}
+  h2{font-size:1.1rem;font-weight:800;margin:30px 0 12px;text-align:right}
+  ol{list-style:none;padding:0;text-align:right;counter-reset:s}
+  li{
+    counter-increment:s;position:relative;
+    background:var(--ink-2);border:1px solid var(--line);
+    border-radius:16px;padding:13px 54px 13px 14px;margin-bottom:10px;
+  }
+  li::before{
+    content:counter(s);position:absolute;right:14px;top:50%;transform:translateY(-50%);
+    width:28px;height:28px;border-radius:50%;
+    background:var(--rose);color:#fff;font-weight:800;
+    display:grid;place-items:center;font-size:.95rem;
+  }
+  li b{color:var(--gold)}
+  .note{
+    margin-top:18px;text-align:right;font-size:.92rem;color:var(--muted);
+    border-right:3px solid var(--rose);padding-right:12px;
+  }
+  footer{margin-top:18px;text-align:center;font-size:.85rem;color:rgba(255,255,255,.8)}
+  footer a{color:#fff}
+  @media (prefers-reduced-motion:reduce){.dl{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <img class="logo" src="icon-192.png" alt="شعار نوفارا">
+    <h1>NOVARA</h1>
+    <p class="tag">عالمك كله في مكان واحد</p>
+
+    <a class="dl" href="https://github.com/mahmoudpoiiop-cmd/novara/releases/latest">تحميل التطبيق</a>
+    <p class="meta">أندرويد، حوالي 1.7 ميغا</p>
+
+    <h2>كيف أنزّله؟</h2>
+    <ol>
+      <li>اضغط <b>تحميل التطبيق</b>، ومن الصفحة اللي بتفتح انزل لقسم <b>Assets</b> واضغط على الملف اللي آخره <b>.apk</b></li>
+      <li>افتح الملف بعد ما ينزل. إذا طلب إذن، اضغط <b>الإعدادات</b> وفعّل <b>السماح من هذا المصدر</b></li>
+      <li>اضغط <b>تثبيت</b>. إذا ظهر تحذير Play Protect اختار <b>تثبيت على أي حال</b></li>
+      <li>افتح <b>نوفارا</b> من شاشة جوالك وسجّل دخولك</li>
+    </ol>
+
+    <p class="note">التطبيق من خارج متجر Google Play، لهيك أندرويد بيعرض هالتحذيرات. هي إجراء عادي لأي تطبيق بينزل مباشرة.</p>
+  </div>
+  <footer>
+    ما عم يفتح التطبيق؟ جرّب تفتح هالصفحة من <b>Chrome</b>.<br>
+    <a href="index.html">فتح نوفارا على المتصفح</a>
+  </footer>
+</main>
+</body>
+</html>
