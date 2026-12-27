@@ -17,7 +17,6 @@ var d=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
 if(d&&d.set)Object.defineProperty(HTMLVideoElement.prototype,'src',{get:function(){return d.get.call(this)},set:function(v){var x=String(v||'');if(window.NV_VID_OFF&&/supabase\.co/.test(x)){this.preload='none';note();return}d.set.call(this,v)},configurable:true});
 }catch(e){console.warn('vid pause',e)}})();
 </script>
-<style>html.nvoff body.rl::after{content:"⏸ الفيديوهات القديمة متوقفة مؤقتاً، أما الجديدة فشغّالة";position:fixed;top:calc(76px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:5;background:rgba(0,0,0,.7);color:#fff;text-align:center;padding:10px 12px;border-radius:12px;font-size:13px;pointer-events:none}</style>
 
 <script>window.__nvq=[];addEventListener('error',e=>{if(e.message)__nvq.push([e.message,(e.error&&e.error.stack)||(e.filename+':'+e.lineno)])});addEventListener('unhandledrejection',e=>{const r=e.reason;__nvq.push([(r&&r.message)||String(r),(r&&r.stack)||''])});</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -2191,7 +2190,7 @@ mkSubmit=lockFn('mkSubmit',mkSubmit);mkBuy=lockFn('mkBuy',mkBuy);mkDeliverGo=loc
 NT.svc_order=['🛠️','طلب خدمتك'];NT.svc_delivered=['📦','سلّم طلبك'];NT.svc_done=['💰','حرّر دفع طلبك'];NT.svc_refund=['↩️','رجعت عملات طلبك'];NT.svc_dispute=['⚖️','فتح خلاف على طلب'];
 /* v27: swipe left/right between main sections (home / explore / reels / me) */
 (function(){let x0=0,y0=0,ok=false;
-const BLOCK='input,textarea,select,.plus,#sheet.on,#stv,#zv,[contenteditable],canvas,.rbar';
+const BLOCK='input,textarea,select,.plus,#sheet.on,#stv,#zv,[contenteditable],canvas,.rbar,.vbar,.vtr,video[controls]';
 function hScroll(el){for(let e=el;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false}
 function blocked(el){try{if(!me||!NAVIDS.includes(tab))return true;const b=document.body.classList;if(b.contains('dopen')||b.contains('anon'))return true;if(document.getElementById('zv'))return true;const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('on'))return true;const sv=document.getElementById('stv');if(sv&&sv.classList.contains('on'))return true;if(recov)return true;return !!(el&&el.closest&&el.closest(BLOCK))||hScroll(el)}catch(e){return true}}
 function sw(dx){const rtl=document.documentElement.dir!=='ltr',i=NAVIDS.indexOf(tab),n=i+((dx<0)===rtl?1:-1);if(n<0||n>=NAVIDS.length)return;
