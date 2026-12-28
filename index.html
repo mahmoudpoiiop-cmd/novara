@@ -4716,4 +4716,9 @@ window.msgDelGo=async function(id){
   render();toast('انحذفت للجميع ✅');
 };
 </script>
+<style>.msg,.msg *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}</style>
+<script>
+/* long press: drop any text selection when the message menu opens */
+(function(){var f=msgMenu;msgMenu=function(id){try{getSelection().removeAllRanges()}catch(e){}return f.apply(this,arguments)}})();
+</script>
 </body></html>
