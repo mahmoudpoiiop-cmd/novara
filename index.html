@@ -4721,4 +4721,52 @@ window.msgDelGo=async function(id){
 /* long press: drop any text selection when the message menu opens */
 (function(){var f=msgMenu;msgMenu=function(id){try{getSelection().removeAllRanges()}catch(e){}return f.apply(this,arguments)}})();
 </script>
+<style>.ri,.ri video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
+<script>
+/* reels: long press -> not interested / why am I seeing this */
+(function(){try{
+var D=[],who=null,OPEN=null;
+var tags=p=>((p&&p.body)||'').toLowerCase().match(/#[\p{L}\p{M}\p{N}_]+/gu)||[];
+function blocked(p){
+  if(p.id===OPEN||p.user_id===me.id)return false;
+  if(D.some(d=>d.post_id===String(p.id)))return true;
+  var t=tags(p);if(D.some(d=>(d.tags||[]).some(x=>t.includes(x))))return true;
+  if(C.fol&&C.fol.has(p.user_id))return false;
+  return D.filter(d=>d.author_id===String(p.user_id)).length>=2;
+}
+async function load(){if(who===me.id)return;const r=await sb.from('video_dislikes').select('post_id,author_id,tags');if(!r.error){D=r.data||[];who=me.id}}
+var _l=loadReels;loadReels=async function(){await load();return _l.apply(this,arguments)};
+var _i=rItem;rItem=function(p){return blocked(p)?'':_i.apply(this,arguments)};
+if(window.openReelAt){var _o=openReelAt;openReelAt=function(pid){OPEN=pid;return _o.apply(this,arguments)}}
+var post=id=>(C.reels||[]).find(x=>String(x.id)===String(id));
+window.rMenu=function(id){
+  openSheet('<div class=sgrab></div><button class=g style="width:100%;margin:4px 0" onclick="rNo(\''+id+'\')">🚫 غير مهتم</button><button class=g style="width:100%;margin:4px 0" onclick="rWhy(\''+id+'\')">❓ ليش ظهرلي هالفيديو؟</button>');
+};
+window.rWhy=function(id){const p=post(id);if(!p)return;
+  const why=p.user_id===me.id?'لأنه فيديو إلك':(C.fol&&C.fol.has(p.user_id))?'لأنك بتتابع صاحب الفيديو':'لأنه من أحدث الفيديوهات على نوفارا';
+  openSheet('<div class=sgrab></div><b>ليش ظهرلي؟</b><p>'+why+'</p><button class=g style="width:100%" onclick="rReset()">إلغاء كل خيارات «غير مهتم»</button>');
+};
+window.rNo=async function(id){const p=post(id);closeSheet();if(!p)return;
+  const d={post_id:String(p.id),author_id:String(p.user_id),tags:tags(p)};
+  const r=await sb.from('video_dislikes').upsert(d,{onConflict:'user_id,post_id'});
+  if(r.error){toast('خطأ: '+r.error.message);return}
+  D.push(d);OPEN=null;
+  document.querySelectorAll('.ri').forEach(el=>{const q=post(el.dataset.pid);if(q&&blocked(q)){const v=el.querySelector('video');if(v)v.pause();el.remove()}});
+  toast('تمام، رح نخفف هالنوع');
+};
+window.rReset=async function(){closeSheet();const r=await sb.from('video_dislikes').delete().eq('user_id',me.id);
+  if(r.error){toast('خطأ: '+r.error.message);return}D=[];toast('رجعت كل الفيديوهات، حدّث الصفحة')};
+var T=null,x=0,y=0,fired=0;
+function stop(){clearTimeout(T)}
+document.addEventListener('touchstart',function(e){stop();
+  const s=e.target.closest&&e.target.closest('.ri');
+  if(!s||e.touches.length>1||e.target.closest('button,a,input,.rinfo'))return;
+  x=e.touches[0].clientX;y=e.touches[0].clientY;
+  T=setTimeout(function(){fired=Date.now();rMenu(s.dataset.pid)},550);
+},{passive:true,capture:true});
+document.addEventListener('touchmove',function(e){if(Math.abs(e.touches[0].clientX-x)>10||Math.abs(e.touches[0].clientY-y)>10)stop()},{passive:true,capture:true});
+document.addEventListener('touchend',stop,true);document.addEventListener('touchcancel',stop,true);
+document.addEventListener('click',function(e){if(Date.now()-fired<900&&e.target.closest&&e.target.closest('.ri')){e.stopPropagation();e.preventDefault()}},true);
+}catch(e){console.warn('dislike patch',e)}})();
+</script>
 </body></html>
