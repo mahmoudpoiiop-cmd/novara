@@ -898,7 +898,7 @@ RT={v,t:setTimeout(()=>{RT=null;if(v.paused){s.classList.remove('pz');playR(v)}e
 function rErr(v){const s=v.closest('.ri');if(!s||s.querySelector('.rer'))return;const d=document.createElement('div');d.className='rer';d.innerHTML='<p>⚠️ تعذّر تشغيل هذا الفيديو</p><button onclick="rRetry(this)">إعادة المحاولة</button>';s.appendChild(d)}
 function rRetry(b){const s=b.closest('.ri'),v=s.querySelector('video'),u=v.src;b.parentNode.remove();v.removeAttribute('src');v.load();v.src=u;v.load();playR(v)}
 let RMB=0;
-async function rMore(){if(RMB||C.rend||!C.reels.length)return;RMB=1;try{const last=C.reels[C.reels.length-1].created_at,more=(await qPosts(q=>sb.from('posts').select(q).eq('media_type','video').lt('created_at',last).order('created_at',{ascending:false}).limit(40))).filter(x=>postType(x)==='reel'),have=new Set(C.reels.map(x=>x.id)),nw=more.filter(x=>!have.has(x.id));if(!nw.length){C.rend=1}else{C.reels=C.reels.concat(nw);const f=$('rlf');if(f&&tab==='reels'){const h=document.createElement('div');h.innerHTML=nw.map(rItem).join('');const kids=[...h.children];kids.forEach(k=>f.appendChild(k));const io=window.__rio;kids.forEach(k=>{const v=k.querySelector('video');if(v&&io)io.observe(v)})}}}catch(e){}RMB=0}
+async function rMore(){if(RMB||C.rend||!C.reels.length)return;RMB=1;try{const last=C.reels.reduce((a,x)=>x.created_at<a?x.created_at:a,C.reels[0].created_at),more=(await qPosts(q=>sb.from('posts').select(q).eq('media_type','video').lt('created_at',last).order('created_at',{ascending:false}).limit(40))).filter(x=>postType(x)==='reel'),have=new Set(C.reels.map(x=>x.id)),nw=more.filter(x=>!have.has(x.id));if(!nw.length){C.rend=1}else{C.reels=C.reels.concat(nw);const f=$('rlf');if(f&&tab==='reels'){const h=document.createElement('div');h.innerHTML=nw.map(rItem).join('');const kids=[...h.children];kids.forEach(k=>f.appendChild(k));const io=window.__rio;kids.forEach(k=>{const v=k.querySelector('video');if(v&&io)io.observe(v)})}}}catch(e){}RMB=0}
 async function rFol(id,b){await cFol(id);if(C.fol&&C.fol.has(id))b.remove()}
 function obsReels(){const f=$('rlf');if(!f)return;const vs=[...f.querySelectorAll('video')];if(!window.IntersectionObserver){if(vs[0])playR(vs[0]);return}
 const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target,s=v.closest('.ri');if(e.isIntersecting&&e.intersectionRatio>=.7){s.classList.remove('pz');playR(v);const nx=s.nextElementSibling;if(nx){const nv=nx.querySelector('video');if(nv)nv.preload='metadata'}else if(s.previousElementSibling)rMore();if(s.nextElementSibling&&!s.nextElementSibling.nextElementSibling)rMore()}else{v.pause();if(!e.isIntersecting)try{v.currentTime=0}catch(x){}}}),{root:f,threshold:[0,.7,1]});window.__rio=io;vs.forEach(v=>io.observe(v))}
@@ -4728,13 +4728,16 @@ var D=[],who=null,OPEN=null;
 var tags=p=>((p&&p.body)||'').toLowerCase().match(/#[\p{L}\p{M}\p{N}_]+/gu)||[];
 function blocked(p){
   if(p.id===OPEN||p.user_id===me.id)return false;
-  if(D.some(d=>d.post_id===String(p.id)))return true;
-  var t=tags(p);if(D.some(d=>(d.tags||[]).some(x=>t.includes(x))))return true;
+  var N=D.filter(d=>d.kind!=='yes');
+  if(N.some(d=>d.post_id===String(p.id)))return true;
+  var t=tags(p);if(N.some(d=>(d.tags||[]).some(x=>t.includes(x))))return true;
   if(C.fol&&C.fol.has(p.user_id))return false;
-  return D.filter(d=>d.author_id===String(p.user_id)).length>=2;
+  return N.filter(d=>d.author_id===String(p.user_id)).length>=2;
 }
-async function load(){if(who===me.id)return;const r=await sb.from('video_dislikes').select('post_id,author_id,tags');if(!r.error){D=r.data||[];who=me.id}}
-var _l=loadReels;loadReels=async function(){await load();return _l.apply(this,arguments)};
+async function load(){if(who===me.id)return;const r=await sb.from('video_dislikes').select('post_id,author_id,tags,kind');if(!r.error){D=r.data||[];who=me.id}}
+var _l=loadReels;loadReels=async function(){await load();await _l.apply(this,arguments);
+  var Y=D.filter(d=>d.kind==='yes'),sc=p=>{var t=tags(p);return (Y.some(d=>(d.tags||[]).some(x=>t.includes(x)))?2:0)+(Y.some(d=>d.author_id===String(p.user_id))?1:0)};
+  if(Y.length&&Array.isArray(C.reels))C.reels.sort((a,b)=>sc(b)-sc(a))};
 var _i=rItem;rItem=function(p){return blocked(p)?'':_i.apply(this,arguments)};
 if(window.openReelAt){var _o=openReelAt;openReelAt=function(pid){OPEN=pid;return _o.apply(this,arguments)}}
 var post=id=>(C.reels||[]).find(x=>String(x.id)===String(id));
@@ -4743,13 +4746,18 @@ window.rMenu=function(id){
 };
 window.rWhy=function(id){const p=post(id);if(!p)return;
   const why=p.user_id===me.id?'لأنه فيديو إلك':(C.fol&&C.fol.has(p.user_id))?'لأنك بتتابع صاحب الفيديو':'لأنه من أحدث الفيديوهات على نوفارا';
-  openSheet('<div class=sgrab></div><b>ليش ظهرلي؟</b><p>'+why+'</p><button class=g style="width:100%" onclick="rReset()">إلغاء كل خيارات «غير مهتم»</button>');
+  openSheet('<div class=sgrab></div><b>ليش ظهرلي؟</b><p>'+why+'</p><button class=g style="width:100%" onclick="rReset()">إلغاء كل خيارات «مهتم / غير مهتم»</button>');
 };
-window.rNo=async function(id){const p=post(id);closeSheet();if(!p)return;
-  const d={post_id:String(p.id),author_id:String(p.user_id),tags:tags(p)};
+window.rYes=async function(id){const p=post(id);closeSheet();if(!p)return;
+  const d={post_id:String(p.id),author_id:String(p.user_id),tags:tags(p),kind:'yes'};
   const r=await sb.from('video_dislikes').upsert(d,{onConflict:'user_id,post_id'});
   if(r.error){toast('خطأ: '+r.error.message);return}
-  D.push(d);OPEN=null;
+  D=D.filter(x=>x.post_id!==d.post_id);D.push(d);toast('تمام، رح نطلعلك متله أكتر 💚')};
+window.rNo=async function(id){const p=post(id);closeSheet();if(!p)return;
+  const d={post_id:String(p.id),author_id:String(p.user_id),tags:tags(p),kind:'no'};
+  const r=await sb.from('video_dislikes').upsert(d,{onConflict:'user_id,post_id'});
+  if(r.error){toast('خطأ: '+r.error.message);return}
+  D=D.filter(x=>x.post_id!==d.post_id);D.push(d);OPEN=null;
   document.querySelectorAll('.ri').forEach(el=>{const q=post(el.dataset.pid);if(q&&blocked(q)){const v=el.querySelector('video');if(v)v.pause();el.remove()}});
   toast('تمام، رح نخفف هالنوع');
 };
@@ -4760,8 +4768,32 @@ var _pm=postMenu;postMenu=function(pid){
   var p=post(pid),box=document.querySelector('#sheet .spn');
   if(tab!=='reels'||!p||!box||p.user_id===me.id)return;
   var it=(i,t,f)=>'<button class=pmi onclick="'+f+'"><span style="font-size:20px">'+i+'</span><span>'+t+'</span></button>';
-  box.insertAdjacentHTML('beforeend',it('🚫','غير مهتم',"rNo('"+pid+"')")+it('❓','ليش ظهرلي هالفيديو؟',"rWhy('"+pid+"')"));
+  box.insertAdjacentHTML('beforeend',it('💚','مهتم',"rYes('"+pid+"')")+it('🚫','غير مهتم',"rNo('"+pid+"')")+it('❓','ليش ظهرلي هالفيديو؟',"rWhy('"+pid+"')"));
 };
 }catch(e){console.warn('dislike patch',e)}})();
+</script>
+<style>
+header .hb{gap:5px!important}
+header .hb .ib{width:34px!important;height:34px!important;font-size:15px!important;border-radius:11px!important}
+header .coinchip{padding:2px 8px 2px 3px!important;font-size:13px!important;gap:4px!important}
+header #coi,header #coi>*{width:18px!important;height:18px!important;font-size:14px!important}
+.hsq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.hsq button{aspect-ratio:1;min-width:0;padding:4px;margin:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff;border:0;box-shadow:none;font-size:11px;line-height:1.25}
+.hsq i{font-style:normal;font-size:24px}
+</style>
+<script>
+/* home: four square shortcuts instead of wide banners */
+(function(){try{
+var t=TABS.find(x=>x[0]==='home'),o=t[3];
+var b=(i,n,c,f)=>'<button style="background:'+c+'" onclick="'+f+'"><i>'+i+'</i><span>'+n+'</span></button>';
+t[3]=function(){
+  var d=document.createElement('template');d.innerHTML=String(o.apply(this,arguments));
+  d.content.querySelectorAll('.stbn,.qaBn').forEach(e=>e.remove());
+  var g='<div class=hsq>'+b('🛍️','المتجر','#7a5500',"go('store')")+b('🛠️','سوق الخدمات','#0f766e',"go('market')")+b('🎯','المهام اليومية','#be123c','NMs.open()')+b('❓','أسئلة بجائزة','#6d28d9',"go('qa')")+'</div>';
+  var h=d.content.querySelector('.card.hero');
+  if(h)h.insertAdjacentHTML('beforebegin',g);
+  return (h?'':g)+d.innerHTML;
+};
+}catch(e){console.warn('home tiles',e)}})();
 </script>
 </body></html>
