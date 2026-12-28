@@ -4490,7 +4490,7 @@ function sub(){
  if(!me||(ch&&ch._u===me.id))return;
  try{if(ch)sb.removeChannel(ch);
   ch=sb.channel('nvun_'+me.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},function(pl){
-   var m=pl.new;if(!m||m.sender_id===me.id)return;
+   var m=pl.new;if(!m||m.sender_id===me.id)return;try{if(window.nvDeliv)window.nvDeliv();if(C.cur===m.conversation_id&&tab==='chat'&&window.nvRead)window.nvRead()}catch(e){}
    if(!(C.convs||[]).some(function(c){return c.id===m.conversation_id}))return;
    var t=Date.parse(m.created_at);
    if(C.cur===m.conversation_id&&tab==='chat'){mark(m.conversation_id,t);return}
@@ -4587,5 +4587,84 @@ document.addEventListener('visibilitychange',function(){
  });
 });
 }catch(e){}})();
+</script>
+<script>
+/* NOVARA: message status ticks - sent / delivered / read / sending / failed */
+(function(){try{
+var css=document.createElement('style');
+css.textContent='.tk{font-style:normal;font-weight:700;font-size:11px;margin-inline-start:5px;letter-spacing:-2px;opacity:.7}.tk.r{color:#34b7f1;opacity:1}.tk.p{letter-spacing:0;opacity:.6}.tk.f{color:#ff4d4f;opacity:1;letter-spacing:0;cursor:pointer;font-size:12px}';
+document.head.appendChild(css);
+C.rcs=[];C.rcj='';
+var SYM={s:'✓',d:'✓✓',r:'✓✓',p:'⏳',f:'❗ لم تُرسل · إعادة'};
+function ts(m){try{return new Date(m.created_at).getTime()}catch(e){return 0}}
+function st(m){
+ if(m.failed)return 'f';
+ if(m.pending||String(m.id).indexOf('tmp_')===0)return 'p';
+ var rc=C.rcs||[];if(!rc.length)return 's';var t=ts(m);
+ if(rc.every(function(o){return o.r&&new Date(o.r).getTime()>=t}))return 'r';
+ if(rc.every(function(o){return o.d&&new Date(o.d).getTime()>=t}))return 'd';
+ return 's';
+}
+function tick(m){
+ var k=st(m);
+ return '<b class="tk '+k+'" data-t="'+ts(m)+'"'+((k==='f'||k==='p')?' data-p=1':'')+(k==='f'?' onclick="nvRetry(\''+m.id+'\')"':'')+'>'+SYM[k]+'</b>';
+}
+var _chMsg=chMsg;
+chMsg=function(m,g){
+ var h=_chMsg.apply(this,arguments);
+ try{ if(m.sender_id===me.id&&!m.deleted){var tk=tick(m);h=h.replace(/(<span class=cft2>[^<]*)(<\/span>)/,function(x,a,b){return a+tk+b})} }catch(e){}
+ return h;
+};
+function paint(){
+ document.querySelectorAll('.tk[data-t]:not([data-p])').forEach(function(el){
+  var k=st({created_at:new Date(+el.dataset.t).toISOString()});
+  el.className='tk '+k;el.textContent=SYM[k];
+ });
+}
+async function rcFetch(){
+ if(!(C.cur&&tab==='chat')||document.hidden)return;
+ var cid=C.cur,r=await sb.rpc('chat_receipts',{cid:cid});
+ if(r.error||cid!==C.cur)return;
+ var arr=(r.data||[]).map(function(x){return{d:x.delivered_at,r:x.read_at}}),j=JSON.stringify(arr);
+ if(j!==C.rcj){C.rcj=j;C.rcs=arr;paint()}
+}
+var dT=null;
+function deliv(){clearTimeout(dT);dT=setTimeout(function(){if(me)sb.rpc('chat_mark_all').then(function(){},function(){})},1500)}
+function readNow(){if(me&&C.cur&&tab==='chat'&&!document.hidden)sb.rpc('chat_mark_read',{cid:C.cur}).then(function(){},function(){})}
+window.nvDeliv=deliv;window.nvRead=readNow;
+setInterval(rcFetch,5000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){deliv();readNow();rcFetch()}});
+var _lc=loadConvs;loadConvs=async function(){var r=await _lc.apply(this,arguments);try{deliv()}catch(e){}return r};
+var _oc=openC;openC=async function(id){C.rcs=[];C.rcj='';var r=await _oc.apply(this,arguments);try{readNow();rcFetch()}catch(e){}return r};
+/* optimistic bubble: shows a clock while sending and a red retry mark when it fails */
+var _cs=cSend;
+cSend=async function(){
+ var el=$('mi'),t=(el?el.value:'').trim(),cc=(C.convs||[]).find(function(x){return x.id===C.cur});
+ if(!t||!C.cur||(cc&&!cc.is_group&&cc.peer&&C.blk&&C.blk.has&&C.blk.has(cc.peer)))return _cs.apply(this,arguments);
+ var cid=C.cur,rep=C.rep?C.rep.id:null,before=new Set((C.msgs||[]).map(function(m){return m.id}));
+ var p=_cs.apply(this,arguments);
+ var tmp={id:'tmp_'+Date.now(),conversation_id:cid,sender_id:me.id,body:t,created_at:new Date().toISOString(),pending:1,reply_to:rep};
+ if(C.cur===cid){C.msgs.push(tmp);render()}
+ try{await p}catch(e){}
+ var ok=(C.msgs||[]).some(function(m){return m!==tmp&&!before.has(m.id)&&m.sender_id===me.id&&m.body===t});
+ var i=C.msgs.indexOf(tmp);
+ if(i>=0){
+  if(ok)C.msgs.splice(i,1);
+  else{tmp.pending=0;tmp.failed=1;var e=$('mi');if(e&&e.value===t)e.value=''}
+ }
+ if(C.cur===cid&&tab==='chat')render();
+ if(ok)rcFetch();
+};
+window.nvRetry=async function(id){
+ var m=(C.msgs||[]).find(function(x){return x.id===id});if(!m||!m.failed)return;
+ m.failed=0;m.pending=1;render();
+ var r=await sb.from('messages').insert(Object.assign({conversation_id:m.conversation_id,sender_id:me.id,body:m.body},m.reply_to?{reply_to:m.reply_to}:{})).select().single();
+ var i=C.msgs.indexOf(m);
+ if(r.error){m.pending=0;m.failed=1;toast(r.error.message)}
+ else{if(i>=0)C.msgs.splice(i,1);if(!C.msgs.some(function(x){return x.id===r.data.id}))C.msgs.push(r.data);try{C.lm[m.conversation_id]={t:r.data.created_at,s:me.id,b:r.data.body}}catch(e){}}
+ if(tab==='chat')render();
+};
+var _mm=msgMenu;msgMenu=function(id){if(String(id).indexOf('tmp_')===0)return;return _mm.apply(this,arguments)};
+}catch(e){console.warn('ticks patch',e)}})();
 </script>
 </body></html>
