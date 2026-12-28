@@ -4721,9 +4721,8 @@ window.msgDelGo=async function(id){
 /* long press: drop any text selection when the message menu opens */
 (function(){var f=msgMenu;msgMenu=function(id){try{getSelection().removeAllRanges()}catch(e){}return f.apply(this,arguments)}})();
 </script>
-<style>.ri,.ri video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
 <script>
-/* reels: long press -> not interested / why am I seeing this */
+/* reels: three-dots menu -> not interested / why am I seeing this */
 (function(){try{
 var D=[],who=null,OPEN=null;
 var tags=p=>((p&&p.body)||'').toLowerCase().match(/#[\p{L}\p{M}\p{N}_]+/gu)||[];
@@ -4756,17 +4755,13 @@ window.rNo=async function(id){const p=post(id);closeSheet();if(!p)return;
 };
 window.rReset=async function(){closeSheet();const r=await sb.from('video_dislikes').delete().eq('user_id',me.id);
   if(r.error){toast('خطأ: '+r.error.message);return}D=[];toast('رجعت كل الفيديوهات، حدّث الصفحة')};
-var T=null,x=0,y=0,fired=0;
-function stop(){clearTimeout(T)}
-document.addEventListener('touchstart',function(e){stop();
-  const s=e.target.closest&&e.target.closest('.ri');
-  if(!s||e.touches.length>1||e.target.closest('button,a,input,.rinfo'))return;
-  x=e.touches[0].clientX;y=e.touches[0].clientY;
-  T=setTimeout(function(){fired=Date.now();rMenu(s.dataset.pid)},550);
-},{passive:true,capture:true});
-document.addEventListener('touchmove',function(e){if(Math.abs(e.touches[0].clientX-x)>10||Math.abs(e.touches[0].clientY-y)>10)stop()},{passive:true,capture:true});
-document.addEventListener('touchend',stop,true);document.addEventListener('touchcancel',stop,true);
-document.addEventListener('click',function(e){if(Date.now()-fired<900&&e.target.closest&&e.target.closest('.ri')){e.stopPropagation();e.preventDefault()}},true);
+var _pm=postMenu;postMenu=function(pid){
+  _pm.apply(this,arguments);
+  var p=post(pid),box=document.querySelector('#sheet .spn');
+  if(tab!=='reels'||!p||!box||p.user_id===me.id)return;
+  var it=(i,t,f)=>'<button class=pmi onclick="'+f+'"><span style="font-size:20px">'+i+'</span><span>'+t+'</span></button>';
+  box.insertAdjacentHTML('beforeend',it('🚫','غير مهتم',"rNo('"+pid+"')")+it('❓','ليش ظهرلي هالفيديو؟',"rWhy('"+pid+"')"));
+};
 }catch(e){console.warn('dislike patch',e)}})();
 </script>
 </body></html>
