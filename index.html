@@ -1435,7 +1435,7 @@ let _lp8=null;function msgLP(id){clearTimeout(_lp8);_lp8=setTimeout(()=>msgMenu(
 function msgMenu(id){const m=C.msgs.find(x=>x.id===id);if(!m||m.deleted)return;openSheet(`<div class=sgrab></div><div class=row style="justify-content:space-around;margin:0 0 10px">${['❤️','😂','😮','😢','👍','🔥'].map(e=>`<button class=g style="font-size:22px" onclick="msgRx('${id}','${e}')">${e}</button>`).join('')}</div><button class=g style="width:100%;margin:4px 0" onclick="msgReply('${id}')">↩️ رد</button>${m.sender_id===me.id?`<button class=g style="width:100%;margin:4px 0;color:#e11d48" onclick="msgDel('${id}')">🗑️ حذف للجميع</button>`:''}`)}
 async function msgRx(id,e){closeSheet();const l=C.rx[id]=C.rx[id]||[],my=l.find(x=>x.user_id===me.id);if(my&&my.emoji===e){C.rx[id]=l.filter(x=>x!==my);render();await sb.from('message_reactions').delete().eq('message_id',id).eq('user_id',me.id);return}C.rx[id]=l.filter(x=>x.user_id!==me.id).concat([{message_id:id,user_id:me.id,emoji:e}]);render();const r=await sb.from('message_reactions').upsert({message_id:id,user_id:me.id,emoji:e},{onConflict:'message_id,user_id'});if(r.error)toast(r.error.message.includes('message_reactions')?'شغّل ملف SQL الدفعة 3 أول':r.error.message)}
 function msgReply(id){const m=C.msgs.find(x=>x.id===id);if(!m)return;const b=String(m.body||'');C.rep={id,t:b.startsWith('sticker::')?'ملصق':b.slice(0,50)};closeSheet();render();setTimeout(()=>{const i=$('mi');if(i)i.focus()},80)}
-async function msgDel(id){closeSheet();if(!confirm('حذف الرسالة للجميع؟'))return;const r=await sb.from('messages').update({deleted:true,body:''}).eq('id',id).eq('sender_id',me.id);if(r.error){toast(r.error.message.includes('deleted')?'شغّل ملف SQL الدفعة 3 أول':r.error.message);return}const m=C.msgs.find(x=>x.id===id);if(m){m.deleted=true;m.body=''}render()}
+async function msgDel(id){closeSheet();if(!confirm('حذف الرسالة للجميع؟'))return;const r=await sb.from('messages').update({deleted:true,body:'🚫 تم حذف الرسالة'}).eq('id',id).eq('sender_id',me.id);if(r.error){toast(r.error.message.includes('deleted')?'شغّل ملف SQL الدفعة 3 أول':r.error.message);return}const m=C.msgs.find(x=>x.id===id);if(m){m.deleted=true;m.body=''}render()}
 const _cv8=chView;chView=function(){let h=_cv8();if(C.rep)h=h.replace('<div class=cfc>',`<div class=rpb>↩️ <span style="flex:1">${esc(C.rep.t)}</span><button class=cib onclick="C.rep=null;render()">✕</button></div><div class=cfc>`);return h};
 async function loadRx(){try{const ids=C.msgs.map(m=>m.id);if(!ids.length)return;const r=await sb.from('message_reactions').select('message_id,user_id,emoji').in('message_id',ids);if(r.error)return;C.rx={};(r.data||[]).forEach(x=>{(C.rx[x.message_id]=C.rx[x.message_id]||[]).push(x)})}catch(e){}}
 const _un8=unsub;unsub=function(){_un8();if(window.ch2){sb.removeChannel(window.ch2);window.ch2=null}};
@@ -4709,10 +4709,10 @@ window.msgDel=msgDel=function(id){
 };
 window.msgDelGo=async function(id){
   closeSheet();
-  const r=await sb.from('messages').update({deleted:true,body:''}).eq('id',id).eq('sender_id',me.id).select('id,deleted');
+  const r=await sb.from('messages').update({deleted:true,body:'🚫 تم حذف الرسالة'}).eq('id',id).eq('sender_id',me.id).select('id,deleted');
   if(r.error){toast('خطأ: '+r.error.message);return}
   if(!r.data||!r.data.length||!r.data[0].deleted){toast('ما انحذفت: قاعدة البيانات ما عدّلت ولا رسالة');return}
-  const m=C.msgs.find(x=>String(x.id)===String(id));if(m){m.deleted=true;m.body=''}
+  const m=C.msgs.find(x=>String(x.id)===String(id));if(m){m.deleted=true;m.body='🚫 تم حذف الرسالة'}
   render();toast('انحذفت للجميع ✅');
 };
 </script>
