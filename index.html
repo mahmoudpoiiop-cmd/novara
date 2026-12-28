@@ -4702,4 +4702,18 @@ window.msgHide=async function(id){closeSheet();
   HID.add(String(id));render()};
 }catch(e){console.warn('msg edit patch',e)}})();
 </script>
+<script>
+/* delete for everyone: in-app confirm + verified result */
+window.msgDel=msgDel=function(id){
+  openSheet('<div class=sgrab></div><b>حذف الرسالة للجميع؟</b><button class=g style="width:100%;margin-top:10px;color:#e11d48" onclick="msgDelGo(\''+id+'\')">نعم، احذف</button>');
+};
+window.msgDelGo=async function(id){
+  closeSheet();
+  const r=await sb.from('messages').update({deleted:true,body:''}).eq('id',id).eq('sender_id',me.id).select('id,deleted');
+  if(r.error){toast('خطأ: '+r.error.message);return}
+  if(!r.data||!r.data.length||!r.data[0].deleted){toast('ما انحذفت: قاعدة البيانات ما عدّلت ولا رسالة');return}
+  const m=C.msgs.find(x=>String(x.id)===String(id));if(m){m.deleted=true;m.body=''}
+  render();toast('انحذفت للجميع ✅');
+};
+</script>
 </body></html>
