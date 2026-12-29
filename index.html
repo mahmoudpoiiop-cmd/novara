@@ -4857,4 +4857,39 @@ function hide(){document.querySelectorAll('button').forEach(function(b){
 new MutationObserver(hide).observe(document.body,{childList:true,subtree:true});hide();
 }catch(e){}})();
 </script>
+<script>
+/* APK: register this phone for Firebase notifications */
+(function(){try{
+if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;
+var P=Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
+var TOK=null,who=null,state='F1 بانتظار تسجيل الدخول';
+async function save(){if(!TOK||!me)return;const r=await sb.rpc('fcm_register',{t:TOK});state=r.error?'خطأ: '+r.error.message:'مفعّلة ✅';if(r.error)toast(state);paint()}
+function paint(){document.querySelectorAll('.card').forEach(function(c){
+  if(c.textContent.indexOf('الإشعارات خارج التطبيق')<0)return;
+  var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){if(n.nodeValue.indexOf('الحالة')>=0){var v='الحالة: '+state;if(n.parentNode.textContent!==v)n.parentNode.textContent=v;break}}
+  c.querySelectorAll('button').forEach(function(b){if(b.style.display!=='none'&&b.textContent.indexOf('فحص الإشعارات')>=0)b.style.display='none'});
+})}
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+if(!P){state='F1 إضافة الإشعارات غير موجودة بالتطبيق';paint();return}
+try{
+P.addListener('registration',function(t){TOK=t.value;save()});
+P.addListener('registrationError',function(e){state='تعذّر التسجيل';toast(state+': '+(e.error||''));paint()});
+P.addListener('pushNotificationActionPerformed',function(a){var u=a.notification&&a.notification.data&&a.notification.data.url;
+  if(u&&navigator.serviceWorker)setTimeout(function(){navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:{t:'nav',url:u}}))},1500)});
+}catch(e){state='F1 خطأ: '+e.message;paint()}
+var start=async function(){
+  await P.createChannel({id:'messages',name:'الرسائل والإشعارات',importance:5,visibility:1,vibration:true});
+  await P.createChannel({id:'calls',name:'المكالمات',importance:5,visibility:1,vibration:true});
+  var p=await P.requestPermissions();
+  if(p.receive!=='granted'){state='مرفوضة من إعدادات الجوال';paint();return}
+  await P.register();
+};
+setInterval(function(){try{
+  if(typeof me!=='undefined'&&me&&me.id){if(who!==me.id){who=me.id;if(TOK)save();else start().catch(function(e){state='خطأ: '+e.message;paint()})}}
+  else who=null;
+}catch(e){}},2000);
+var _lo=logout;logout=async function(){try{if(TOK)await sb.from('fcm_tokens').delete().eq('token',TOK)}catch(e){}who=null;return _lo.apply(this,arguments)};
+}catch(e){console.warn('fcm patch',e)}})();
+</script>
 </body></html>
