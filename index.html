@@ -4896,4 +4896,12 @@ var _lo=logout;logout=async function(){try{if(TOK)await sb.from('fcm_tokens').de
 #call .cbg{background:linear-gradient(180deg,#1a1240,#070b16)!important;opacity:1!important;filter:none!important}
 #call .cbg>*{display:none!important}
 </style>
+<script>
+/* Android WebView draws a big grey play icon on empty <video>: give every video a transparent poster */
+(function(){try{
+var G='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function fix(){document.querySelectorAll('#call video').forEach(function(v){if(v.getAttribute('poster')!==G)v.setAttribute('poster',G)})}
+new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});fix();
+}catch(e){}})();
+</script>
 </body></html>
