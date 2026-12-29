@@ -4845,4 +4845,16 @@ var _u=callUI;callUI=function(){
 };
 }catch(e){console.warn('call ui patch',e)}})();
 </script>
+<script>
+/* inside the APK: hide the "install the app" button and its card */
+(function(){try{
+if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;
+function hide(){document.querySelectorAll('button').forEach(function(b){
+  if(b.style.display!=='none'&&/ثبّت التطبيق|ثبت التطبيق|تثبيت التطبيق/.test(b.textContent)){
+    b.style.display='none';
+    var c=b.closest('.card');if(c&&c.querySelectorAll('button,input,a').length===1)c.style.display='none';
+  }});}
+new MutationObserver(hide).observe(document.body,{childList:true,subtree:true});hide();
+}catch(e){}})();
+</script>
 </body></html>
