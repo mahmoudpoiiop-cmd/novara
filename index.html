@@ -4892,4 +4892,8 @@ setInterval(function(){try{
 var _lo=logout;logout=async function(){try{if(TOK)await sb.from('fcm_tokens').delete().eq('token',TOK)}catch(e){}who=null;return _lo.apply(this,arguments)};
 }catch(e){console.warn('fcm patch',e)}})();
 </script>
+<style>
+#call .cbg{background:linear-gradient(180deg,#1a1240,#070b16)!important;opacity:1!important;filter:none!important}
+#call .cbg>*{display:none!important}
+</style>
 </body></html>
