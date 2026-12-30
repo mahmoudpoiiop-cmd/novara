@@ -4352,7 +4352,7 @@ function subLM(){if(!me)return;if(LCH&&LCH._u!==me.id){try{sb.removeChannel(LCH)
   C.lm[m.conversation_id]={t:m.created_at,s:m.sender_id,b:m.body};if(tab==='chat'&&!C.cur)render()}).subscribe();LCH._u=me.id}catch(e){}}
 {const _lc=loadConvs;loadConvs=async function(){await _lc.apply(this,arguments);try{await Promise.all([loadLM(),loadPins()]);subLM()}catch(e){}}}
 {const _cs=cSend;cSend=async function(){const r=await _cs.apply(this,arguments);try{const m=C.msgs&&C.msgs[C.msgs.length-1];if(m&&C.cur&&m.sender_id===me.id)C.lm[C.cur]={t:m.created_at,s:m.sender_id,b:m.body}}catch(e){}return r}}
-const pv=b=>{b=String(b||'');if(b.startsWith('voice::'))return'🎤 رسالة صوتية';if(b.startsWith('sticker::'))return'🎨 ملصق';if(b.startsWith('image::'))return'📷 صورة';return b.replace(/\s+/g,' ').slice(0,60)};
+const pv=b=>{b=String(b||'');if(b.startsWith('voice::'))return'🎤 رسالة صوتية';if(b.startsWith('sticker::'))return'🎨 ملصق';if(b.startsWith('image'))return'📷 صورة';return b.replace(/\s+/g,' ').slice(0,60)};
 const tm=id=>C.lm[id]?new Date(C.lm[id].t).getTime():0;
 const sorted=()=>(C.convs||[]).slice().sort((a,b)=>{const pa=C.pins.has(a.id)?1:0,pb=C.pins.has(b.id)?1:0;if(pa!==pb)return pb-pa;const d=tm(b.id)-tm(a.id);return d||String(a.name||'').localeCompare(String(b.name||''),'ar')});
 const stIdx=c=>c&&!c.is_group&&c.peer&&Array.isArray(C.st)?C.st.findIndex(g=>g.id===c.peer):-1;
@@ -4692,7 +4692,7 @@ var _menu=msgMenu;msgMenu=function(id){
   const m=C.msgs.find(x=>x.id===id),box=document.querySelector('#sheet .spn');
   if(!m||m.deleted||!box||String(id).indexOf('tmp_')===0)return;
   var h='';
-  if(m.sender_id===me.id&&!/^(sticker|voice|post|story|image)::/i.test(m.body||''))h+='<button class=g style="width:100%;margin:4px 0" onclick="msgEdit(\''+id+'\')">✏️ تعديل</button>';
+  if(m.sender_id===me.id&&!/^(sticker|voice|post|story|image|image1)::/i.test(m.body||''))h+='<button class=g style="width:100%;margin:4px 0" onclick="msgEdit(\''+id+'\')">✏️ تعديل</button>';
   h+='<button class=g style="width:100%;margin:4px 0" onclick="msgHide(\''+id+'\')">🙈 حذف من عندي</button>';
   box.insertAdjacentHTML('beforeend',h);
 };
@@ -4910,29 +4910,56 @@ new MutationObserver(fix).observe(document.documentElement,{childList:true,subtr
 }catch(e){}})();
 </script>
 <style>.chimg{max-width:220px;max-height:280px;border-radius:14px;display:block}
-#imgv{position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center}
-#imgv img{max-width:100%;max-height:100%}</style>
+.chonce{display:block;padding:4px 2px;font-weight:700}
+#imgv,#imgp{position:fixed;inset:0;z-index:100000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:14px;box-sizing:border-box}
+#imgv img,#imgp img{max-width:100%;max-height:75vh;min-height:0}
+#imgv .x{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;border:0;font-size:20px;padding:0}
+#imgp .row{display:flex;gap:12px}#imgp label{display:flex;gap:8px;align-items:center}</style>
 <input type=file id=chfile accept="image/*" style="display:none">
+<input type=file id=chcam accept="image/*" capture="environment" style="display:none">
 <script>
-/* chat: send a photo */
+/* chat: photos (camera or gallery), confirm before send, view once, device back button */
 (function(){try{
-var _h=msgH;msgH=function(b){var s=String(b||'');return s.startsWith('image::')?'<img class=chimg loading=lazy src="'+esc(s.slice(7))+'" onclick="imgView(this.src)">':_h.apply(this,arguments)};
-window.imgView=function(u){var d=document.createElement('div');d.id='imgv';var i=new Image();i.src=u;d.appendChild(i);d.onclick=function(){d.remove()};document.body.appendChild(d)};
+var _h=msgH;msgH=function(b){var s=String(b||'');
+  if(s.startsWith('image1::'))return s==='image1::seen'?'<span class=chonce>👁️ صورة لمرة واحدة · انفتحت</span>':'<span class=chonce>① صورة لمرة واحدة 📷</span>';
+  return s.startsWith('image::')?'<img class=chimg loading=lazy src="'+esc(s.slice(7))+'" onclick="imgView(this.src)">':_h.apply(this,arguments)};
+var $id=function(i){return document.getElementById(i)},drop=function(i){var e=$id(i);if(e){e.remove();return true}return false};
+window.imgView=function(u){drop('imgv');var d=document.createElement('div');d.id='imgv';d.innerHTML='<button class=x>✕</button>';var i=new Image();i.src=u;d.appendChild(i);d.firstChild.onclick=function(){d.remove()};document.body.appendChild(d)};
+/* tap on an unopened view-once message */
+var _ch=chMsg;chMsg=function(m){var h=_ch.apply(this,arguments);if(h&&m.sender_id!==me.id&&String(m.body||'').startsWith('image1::http'))h=h.replace('<span class=chonce>','<span class=chonce onclick="onceOpen(\''+m.id+'\')">');return h};
+window.onceOpen=async function(id){var m=C.msgs.find(function(x){return String(x.id)===String(id)});if(!m)return;var u=String(m.body).slice(8);
+  var r=await sb.rpc('msg_view_once',{mid:String(id)});if(r.error||!r.data){toast(r.error?r.error.message:'انفتحت من قبل');return}
+  m.body='image1::seen';render();imgView(u)};
 function shrink(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();
   im.onload=function(){var k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('تعذر معالجة الصورة'))},'image/jpeg',.8)};
   im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('صورة غير صالحة'))};im.src=u})}
-var inp=document.getElementById('chfile'),target=null;
-window.chPick=function(){target=C.cur;inp.value='';inp.click()};
-inp.onchange=async function(){var f=inp.files&&inp.files[0],cid=target;if(!f||!cid)return;
-  try{toast('جاري إرسال الصورة…');var b=await shrink(f),path=me.id+'/chat_'+Date.now()+'.jpg';
-    var u=await sb.storage.from('media').upload(path,b,{contentType:'image/jpeg'});if(u.error)throw u.error;
-    var url=sb.storage.from('media').getPublicUrl(path).data.publicUrl;
-    var r=await sb.from('messages').insert({conversation_id:cid,sender_id:me.id,body:'image::'+url}).select().single();if(r.error)throw r.error;
-    if(C.cur===cid){if(!C.msgs.some(function(m){return m.id===r.data.id}))C.msgs.push(r.data);render()}
-  }catch(e){toast(e.message||'ما انرسلت الصورة')}};
-function add(){var m=document.getElementById('micb');if(!m||document.getElementById('imgb'))return;
+var target=null;
+window.chPick=function(){target=C.cur;openSheet('<div class=sgrab></div><button class=g style="width:100%;margin:4px 0" onclick="chFrom(\'chcam\')">📸 التقاط صورة</button><button class=g style="width:100%;margin:4px 0" onclick="chFrom(\'chfile\')">🖼️ من المعرض</button>')};
+window.chFrom=function(i){closeSheet();var e=$id(i);e.value='';e.click()};
+async function send(b,cid,once){var path=me.id+'/chat_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.jpg';
+  var u=await sb.storage.from('media').upload(path,b,{contentType:'image/jpeg'});if(u.error)throw u.error;
+  var url=sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+  var r=await sb.from('messages').insert({conversation_id:cid,sender_id:me.id,body:(once?'image1::':'image::')+url}).select().single();if(r.error)throw r.error;
+  if(C.cur===cid){if(!C.msgs.some(function(m){return m.id===r.data.id}))C.msgs.push(r.data);render()}}
+async function picked(){var f=this.files&&this.files[0],cid=target;if(!f||!cid)return;
+  try{var b=await shrink(f),pu=URL.createObjectURL(b);drop('imgp');
+    var d=document.createElement('div');d.id='imgp';d.innerHTML='<img src="'+pu+'"><label><input type=checkbox id=once> ① مشاهدة مرة واحدة</label><div class=row><button class=g id=pno>إلغاء</button><button class=g id=pok>إرسال ➤</button></div>';
+    document.body.appendChild(d);
+    $id('pno').onclick=function(){URL.revokeObjectURL(pu);d.remove()};
+    $id('pok').onclick=async function(){var once=$id('once').checked;d.remove();URL.revokeObjectURL(pu);toast('جاري إرسال الصورة…');try{await send(b,cid,once)}catch(e){toast(e.message||'ما انرسلت الصورة')}};
+  }catch(e){toast(e.message||'صورة غير صالحة')}}
+$id('chfile').onchange=picked;$id('chcam').onchange=picked;
+function add(){var m=$id('micb');if(!m||$id('imgb'))return;
   var x=document.createElement('button');x.id='imgb';x.type='button';x.className=m.className;x.textContent='📷';x.onclick=chPick;m.parentNode.insertBefore(x,m)}
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
+/* Android back button (needs @capacitor/app in the APK) */
+var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App,last=0;
+if(A)A.addListener('backButton',function(){
+  if(drop('imgv')||drop('imgp'))return;
+  var sh=$id('sheet');if(sh&&sh.classList.contains('on')){closeSheet();return}
+  if(tab==='chat'&&C.cur){C.pOpen=0;C.cur=null;unsub();render();return}
+  if(backStep())return;
+  if(Date.now()-last<2200){A.exitApp();return}last=Date.now();toast('اضغط رجوع مرة ثانية للخروج')});
 }catch(e){console.warn('chat photo',e)}})();
 </script>
 </body></html>
