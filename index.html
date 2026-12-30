@@ -4863,7 +4863,8 @@ new MutationObserver(hide).observe(document.body,{childList:true,subtree:true});
 if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;
 var P=Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
 var TOK=null,who=null,state='F1 بانتظار تسجيل الدخول';
-async function save(){if(!TOK||!me)return;const r=await sb.rpc('fcm_register',{t:TOK});state=r.error?'خطأ: '+r.error.message:'مفعّلة ✅';if(r.error)toast(state);paint()}
+async function save(){if(!TOK||!me)return;const r=await sb.rpc('fcm_register',{t:TOK});state=r.error?'خطأ: '+r.error.message:'مفعّلة ✅';
+  if(!r.error&&navigator.userAgent.indexOf('NOVARA-SND1')>=0)await sb.rpc('fcm_sound',{t:TOK});if(r.error)toast(state);paint()}
 function paint(){document.querySelectorAll('.card').forEach(function(c){
   if(c.textContent.indexOf('الإشعارات خارج التطبيق')<0)return;
   var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),n;
@@ -4881,6 +4882,10 @@ P.addListener('pushNotificationActionPerformed',function(a){var u=a.notification
 var start=async function(){
   await P.createChannel({id:'messages',name:'الرسائل والإشعارات',importance:5,visibility:1,vibration:true});
   await P.createChannel({id:'calls',name:'المكالمات',importance:5,visibility:1,vibration:true});
+  if(navigator.userAgent.indexOf('NOVARA-SND1')>=0){
+    await P.createChannel({id:'messages2',name:'رسائل نوفارا',importance:5,visibility:1,vibration:true,sound:'novara_msg.wav'});
+    await P.createChannel({id:'calls2',name:'مكالمات نوفارا',importance:5,visibility:1,vibration:true,sound:'novara_call.wav'});
+  }
   var p=await P.requestPermissions();
   if(p.receive!=='granted'){state='مرفوضة من إعدادات الجوال';paint();return}
   await P.register();
@@ -4904,6 +4909,4 @@ function fix(){document.querySelectorAll('#call video').forEach(function(v){if(v
 new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});fix();
 }catch(e){}})();
 </script>
-<div style="position:fixed;top:0;left:0;z-index:2147483647;background:#16a34a;color:#fff;font:bold 12px sans-serif;padding:2px 6px;pointer-events:none" id="nvver">v71</div>
-<script>setTimeout(function(){var e=document.getElementById("nvver");if(e)e.remove()},15000)</script>
 </body></html>
