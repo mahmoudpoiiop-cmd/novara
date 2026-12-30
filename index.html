@@ -4352,7 +4352,7 @@ function subLM(){if(!me)return;if(LCH&&LCH._u!==me.id){try{sb.removeChannel(LCH)
   C.lm[m.conversation_id]={t:m.created_at,s:m.sender_id,b:m.body};if(tab==='chat'&&!C.cur)render()}).subscribe();LCH._u=me.id}catch(e){}}
 {const _lc=loadConvs;loadConvs=async function(){await _lc.apply(this,arguments);try{await Promise.all([loadLM(),loadPins()]);subLM()}catch(e){}}}
 {const _cs=cSend;cSend=async function(){const r=await _cs.apply(this,arguments);try{const m=C.msgs&&C.msgs[C.msgs.length-1];if(m&&C.cur&&m.sender_id===me.id)C.lm[C.cur]={t:m.created_at,s:m.sender_id,b:m.body}}catch(e){}return r}}
-const pv=b=>{b=String(b||'');if(b.startsWith('voice::'))return'🎤 رسالة صوتية';if(b.startsWith('sticker::'))return'🎨 ملصق';return b.replace(/\s+/g,' ').slice(0,60)};
+const pv=b=>{b=String(b||'');if(b.startsWith('voice::'))return'🎤 رسالة صوتية';if(b.startsWith('sticker::'))return'🎨 ملصق';if(b.startsWith('image::'))return'📷 صورة';return b.replace(/\s+/g,' ').slice(0,60)};
 const tm=id=>C.lm[id]?new Date(C.lm[id].t).getTime():0;
 const sorted=()=>(C.convs||[]).slice().sort((a,b)=>{const pa=C.pins.has(a.id)?1:0,pb=C.pins.has(b.id)?1:0;if(pa!==pb)return pb-pa;const d=tm(b.id)-tm(a.id);return d||String(a.name||'').localeCompare(String(b.name||''),'ar')});
 const stIdx=c=>c&&!c.is_group&&c.peer&&Array.isArray(C.st)?C.st.findIndex(g=>g.id===c.peer):-1;
@@ -4692,7 +4692,7 @@ var _menu=msgMenu;msgMenu=function(id){
   const m=C.msgs.find(x=>x.id===id),box=document.querySelector('#sheet .spn');
   if(!m||m.deleted||!box||String(id).indexOf('tmp_')===0)return;
   var h='';
-  if(m.sender_id===me.id&&!/^(sticker|voice|post|story)::/i.test(m.body||''))h+='<button class=g style="width:100%;margin:4px 0" onclick="msgEdit(\''+id+'\')">✏️ تعديل</button>';
+  if(m.sender_id===me.id&&!/^(sticker|voice|post|story|image)::/i.test(m.body||''))h+='<button class=g style="width:100%;margin:4px 0" onclick="msgEdit(\''+id+'\')">✏️ تعديل</button>';
   h+='<button class=g style="width:100%;margin:4px 0" onclick="msgHide(\''+id+'\')">🙈 حذف من عندي</button>';
   box.insertAdjacentHTML('beforeend',h);
 };
@@ -4908,5 +4908,31 @@ var G='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAI
 function fix(){document.querySelectorAll('#call video').forEach(function(v){if(v.getAttribute('poster')!==G)v.setAttribute('poster',G)})}
 new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});fix();
 }catch(e){}})();
+</script>
+<style>.chimg{max-width:220px;max-height:280px;border-radius:14px;display:block}
+#imgv{position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center}
+#imgv img{max-width:100%;max-height:100%}</style>
+<input type=file id=chfile accept="image/*" style="display:none">
+<script>
+/* chat: send a photo */
+(function(){try{
+var _h=msgH;msgH=function(b){var s=String(b||'');return s.startsWith('image::')?'<img class=chimg loading=lazy src="'+esc(s.slice(7))+'" onclick="imgView(this.src)">':_h.apply(this,arguments)};
+window.imgView=function(u){var d=document.createElement('div');d.id='imgv';var i=new Image();i.src=u;d.appendChild(i);d.onclick=function(){d.remove()};document.body.appendChild(d)};
+function shrink(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){var k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('تعذر معالجة الصورة'))},'image/jpeg',.8)};
+  im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('صورة غير صالحة'))};im.src=u})}
+var inp=document.getElementById('chfile'),target=null;
+window.chPick=function(){target=C.cur;inp.value='';inp.click()};
+inp.onchange=async function(){var f=inp.files&&inp.files[0],cid=target;if(!f||!cid)return;
+  try{toast('جاري إرسال الصورة…');var b=await shrink(f),path=me.id+'/chat_'+Date.now()+'.jpg';
+    var u=await sb.storage.from('media').upload(path,b,{contentType:'image/jpeg'});if(u.error)throw u.error;
+    var url=sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+    var r=await sb.from('messages').insert({conversation_id:cid,sender_id:me.id,body:'image::'+url}).select().single();if(r.error)throw r.error;
+    if(C.cur===cid){if(!C.msgs.some(function(m){return m.id===r.data.id}))C.msgs.push(r.data);render()}
+  }catch(e){toast(e.message||'ما انرسلت الصورة')}};
+function add(){var m=document.getElementById('micb');if(!m||document.getElementById('imgb'))return;
+  var x=document.createElement('button');x.id='imgb';x.type='button';x.className=m.className;x.textContent='📷';x.onclick=chPick;m.parentNode.insertBefore(x,m)}
+new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
+}catch(e){console.warn('chat photo',e)}})();
 </script>
 </body></html>
