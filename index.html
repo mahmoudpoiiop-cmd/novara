@@ -4964,4 +4964,8 @@ if(A)A.addListener('backButton',function(){
   if(Date.now()-last<2200){A.exitApp();return}last=Date.now();toast('اضغط رجوع مرة ثانية للخروج')});
 }catch(e){console.warn('chat photo',e)}})();
 </script>
+<script>
+/* answering twice (auto-answer + tap) broke the connection: accept each call once */
+(function(){try{var f=callAccept;callAccept=function(){if(!K||K.state!=='in'||K.accepting)return Promise.resolve();K.accepting=true;return f.apply(this,arguments)}}catch(e){}})();
+</script>
 </body></html>
