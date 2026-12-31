@@ -4864,7 +4864,8 @@ if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())
 var P=Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
 var TOK=null,who=null,state='F1 بانتظار تسجيل الدخول';
 async function save(){if(!TOK||!me)return;const r=await sb.rpc('fcm_register',{t:TOK});state=r.error?'خطأ: '+r.error.message:'مفعّلة ✅';
-  if(!r.error&&navigator.userAgent.indexOf('NOVARA-SND1')>=0)await sb.rpc('fcm_sound',{t:TOK});if(r.error)toast(state);paint()}
+  if(!r.error&&navigator.userAgent.indexOf('NOVARA-SND1')>=0)await sb.rpc('fcm_sound',{t:TOK});
+  if(!r.error&&navigator.userAgent.indexOf('NOVARA-RING1')>=0)await sb.rpc('fcm_ring',{t:TOK});if(r.error)toast(state);paint()}
 function paint(){document.querySelectorAll('.card').forEach(function(c){
   if(c.textContent.indexOf('الإشعارات خارج التطبيق')<0)return;
   var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),n;
@@ -4876,7 +4877,8 @@ if(!P){state='F1 إضافة الإشعارات غير موجودة بالتطب�
 try{
 P.addListener('registration',function(t){TOK=t.value;save()});
 P.addListener('registrationError',function(e){state='تعذّر التسجيل';toast(state+': '+(e.error||''));paint()});
-P.addListener('pushNotificationActionPerformed',function(a){var u=a.notification&&a.notification.data&&a.notification.data.url;
+var _rg=ring;ring=function(){_rg.apply(this,arguments);if(window.NVAUTO&&Date.now()-window.NVAUTO<45000){window.NVAUTO=0;setTimeout(function(){callAccept()},300)}};
+P.addListener('pushNotificationActionPerformed',function(a){if(a.notification&&a.notification.data&&a.notification.data.answer==='1'){window.NVAUTO=Date.now();toast('جاري الرد على المكالمة…');return}var u=a.notification&&a.notification.data&&a.notification.data.url;
   if(u&&navigator.serviceWorker)setTimeout(function(){navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:{t:'nav',url:u}}))},1500)});
 }catch(e){state='F1 خطأ: '+e.message;paint()}
 var start=async function(){
