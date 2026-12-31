@@ -4795,7 +4795,7 @@ var b=(i,n,c,f)=>'<button style="background:'+c+'" onclick="'+f+'"><i>'+i+'</i><
 t[3]=function(){
   var d=document.createElement('template');d.innerHTML=String(o.apply(this,arguments));
   d.content.querySelectorAll('.stbn,.qaBn').forEach(e=>e.remove());
-  var g='<div class=hsq>'+b('🛍️','المتجر','#7a5500',"go('store')")+b('🛠️','سوق الخدمات','#0f766e',"go('market')")+b('🎯','المهام اليومية','#be123c','NMs.open()')+b('❓','أسئلة بجائزة','#6d28d9',"go('qa')")+'</div>';
+  var g='<div class=hsq>'+b('🛍️','المتجر','#7a5500',"go('store')")+b('🛠️','سوق الخدمات','#0f766e',"go('market')")+b('🎯','المهام اليومية','#be123c','NMs.open()')+b('🎙️','الغرف الصوتية','#6d28d9','openRooms()')+'</div>';
   var h=d.content.querySelector('.card.hero');
   if(h)h.insertAdjacentHTML('beforebegin',g);
   return (h?'':g)+d.innerHTML;
