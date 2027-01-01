@@ -5018,4 +5018,33 @@ window.bcSend=async function(){document.getElementById('bcok').disabled=true;
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
 }catch(e){console.warn('broadcast patch',e)}})();
 </script>
+<style>.syp{display:block;font-size:12px;opacity:.9}.curbox{display:block;margin:8px 0;font-weight:700}.curbox select{width:100%;margin-top:4px}</style>
+<script>
+/* store: show the Syrian pound equivalent and let the user pick the currency */
+(function(){try{
+var RATE=0,who=null,CUR={buy:'USD',sell:'USD'};
+async function load(){const r=await sb.rpc('get_syp_rate');if(!r.error){RATE=+r.data||0;deco()}}
+var RE=/(?:\$\s*(\d+(?:\.\d+)?))|(?:(\d+(?:\.\d+)?)\s*(?:\$|دولار))/;
+function deco(){
+  if(typeof tab==='undefined'||tab==='home'||tab==='reels'||tab==='chat')return;
+  if(RATE){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,list=[];
+    while((n=w.nextNode())){var p=n.parentElement;if(!p||p.dataset.syp||/SCRIPT|STYLE|TEXTAREA|OPTION/.test(p.tagName)||p.classList.contains('syp'))continue;var m=n.nodeValue.match(RE);if(m)list.push([p,+(m[1]||m[2])])}
+    list.forEach(function(x){x[0].dataset.syp=1;var s=document.createElement('span');s.className='syp';s.textContent='≈ '+Math.round(x[1]*RATE).toLocaleString('en-US')+' ل.س';x[0].appendChild(s)})}
+  box('sell','sl_s','أستلم المبلغ بـ');box('buy','bo_sel','بدفع بـ')}
+function box(k,anchor,label){var a=document.getElementById(anchor);if(!a||document.getElementById('cur_'+k))return;
+  var d=document.createElement('label');d.className='curbox';d.id='cur_'+k;d.innerHTML=label+'<select><option value=USD>دولار أمريكي</option><option value=SYP>ليرة سورية</option></select>';
+  var s=d.querySelector('select');s.value=CUR[k];s.onchange=function(){CUR[k]=s.value};
+  var ref=a.closest('label')||a;ref.parentNode.insertBefore(d,ref.nextSibling)}
+var _rpc=sb.rpc;sb.rpc=function(name,args){
+  var k=name==='create_order'?'buy':name==='sell_create_min'?'sell':null;
+  if(k&&args&&CUR[k]==='SYP'){var max=k==='buy'?40:80,tag=' · ل.س'+(RATE?' @'+RATE:'');args=Object.assign({},args,{pmethod:String(args.pmethod||'').slice(0,max-tag.length)+tag})}
+  return _rpc.call(sb,name,args)};
+setInterval(function(){if(typeof me!=='undefined'&&me&&me.id&&who!==me.id){who=me.id;load()}},2000);
+new MutationObserver(deco).observe(document.body,{childList:true,subtree:true});
+window.rateOpen=function(){openSheet('<div class=sgrab></div><b>💱 سعر الدولار بالليرة السورية</b><input id=rt type=number inputmode=decimal style="width:100%;margin:8px 0" value="'+(RATE||'')+'" placeholder="كم ليرة يساوي 1$"><button class=g style="width:100%" onclick="rateSave()">حفظ</button>')};
+window.rateSave=async function(){var v=+document.getElementById('rt').value;if(!(v>0))return;const r=await sb.rpc('admin_set_syp_rate',{v:v});if(r.error){toast(r.error.message);return}RATE=v;closeSheet();toast('انحفظ السعر ✅')};
+function adm(){var b=document.getElementById('bcbtn');if(!b||document.getElementById('rtbtn'))return;var n=b.cloneNode(false);n.id='rtbtn';n.textContent='💱 سعر الدولار';n.onclick=function(){rateOpen()};b.insertAdjacentElement('afterend',n)}
+new MutationObserver(adm).observe(document.body,{childList:true,subtree:true});
+}catch(e){console.warn('currency patch',e)}})();
+</script>
 </body></html>
