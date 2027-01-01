@@ -5002,4 +5002,20 @@ var _pm=postMenu;postMenu=function(id){
   if(box&&isVid)box.insertAdjacentHTML('beforeend','<button class=pmi onclick="dlVideo(\''+id+'\')"><span style="font-size:20px">⬇️</span><span>تنزيل الفيديو</span></button>')};
 }catch(e){console.warn('update patch',e)}})();
 </script>
+<script>
+/* admin: send a message from the official page to everyone */
+(function(){try{
+function add(){if(document.getElementById('bcbtn'))return;
+  var b=[].find.call(document.querySelectorAll('button'),function(x){return x.textContent.indexOf('لوحة التحكم')>=0});if(!b)return;
+  var n=document.createElement('button');n.id='bcbtn';n.type='button';n.className=b.className;n.style.marginTop='8px';n.textContent='📢 رسالة للجميع';n.onclick=bcOpen;b.insertAdjacentElement('afterend',n)}
+window.bcOpen=function(){openSheet('<div class=sgrab></div><b>📢 رسالة من صفحة نوفارا الرسمية</b><textarea id=bct rows=5 maxlength=1000 style="width:100%;margin:8px 0" placeholder="اكتب الرسالة…"></textarea><button class=g style="width:100%" onclick="bcAsk()">التالي</button>')};
+var TXT='';
+window.bcAsk=function(){TXT=document.getElementById('bct').value.trim();if(!TXT)return;
+  openSheet('<div class=sgrab></div><b>رح توصل لكل المستخدمين، متأكد؟</b><p style="white-space:pre-wrap">'+esc(TXT)+'</p><button class=g style="width:100%" id=bcok onclick="bcSend()">نعم، أرسل</button><button class=g style="width:100%;margin-top:6px" onclick="closeSheet()">إلغاء</button>')};
+window.bcSend=async function(){document.getElementById('bcok').disabled=true;
+  var r=await sb.rpc('admin_broadcast',{txt:TXT});closeSheet();
+  toast(r.error?'خطأ: '+r.error.message:'انرسلت لـ '+r.data+' مستخدم ✅')};
+new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
+}catch(e){console.warn('broadcast patch',e)}})();
+</script>
 </body></html>
