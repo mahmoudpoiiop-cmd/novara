@@ -4968,4 +4968,38 @@ if(A)A.addListener('backButton',function(){
 /* answering twice (auto-answer + tap) broke the connection: accept each call once */
 (function(){try{var f=callAccept;callAccept=function(){if(!K||K.state!=='in'||K.accepting)return Promise.resolve();K.accepting=true;return f.apply(this,arguments)}}catch(e){}})();
 </script>
+<style>#nvup{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:99990;background:#1d1546;color:#fff;border:1px solid #f5c542;border-radius:16px;padding:12px;display:flex;gap:8px;align-items:center;font-size:14px}
+#nvup span{flex:1}#nvup button{margin:0;padding:8px 14px;border-radius:10px;border:0;font-weight:700;width:auto}</style>
+<script>
+/* APK update banner (from GitHub releases) + save reel video to the device */
+(function(){try{
+var native=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+var REPO='mahmoudpoiiop-cmd/novara';
+async function check(){
+  var A=Capacitor.Plugins&&Capacitor.Plugins.App,cur=0;
+  try{if(A)cur=parseInt((await A.getInfo()).build,10)||0}catch(e){}
+  var r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{cache:'no-store'});if(!r.ok)return;
+  var j=await r.json(),latest=parseInt(String(j.tag_name).replace(/\D/g,''),10),apk=(j.assets||[]).find(function(a){return /\.apk$/i.test(a.name)});
+  if(!apk||!(latest>cur)||document.getElementById('nvup'))return;
+  var d=document.createElement('div');d.id='nvup';
+  d.innerHTML='<span>🚀 في تحديث جديد للتطبيق</span><button style="background:#f5c542;color:#3a2800">تحديث</button><button style="background:rgba(255,255,255,.15);color:#fff">لاحقاً</button>';
+  var b=d.querySelectorAll('button');b[0].onclick=function(){window.open(apk.browser_download_url,'_blank')};b[1].onclick=function(){d.remove()};
+  document.body.appendChild(d)}
+if(native)setTimeout(function(){check().catch(function(){})},4000);
+var find=function(id){return (C.pm&&C.pm[id])||(C.reels||[]).find(function(x){return String(x.id)===String(id)})};
+window.dlVideo=function(id){closeSheet();var p=find(id),v=document.querySelector('.ri[data-pid="'+id+'"] video');
+  var u=(v&&(v.currentSrc||v.src))||(p&&p.media_url)||'';
+  if(!/^https:/.test(u)){toast('ما قدرت أجيب رابط الفيديو');return}
+  if(window.NovaNative){toast(NovaNative.download(u,'NOVARA_'+Date.now()+'.mp4')?'⬇️ جاري التنزيل، رح تلاقيه بالتنزيلات':'ما قدرت أنزّل الفيديو');return}
+  if(native){toast('حدّث التطبيق لتقدر تنزّل الفيديو');return}
+  if(u.indexOf('res.cloudinary.com')>=0&&u.indexOf('fl_attachment')<0)u=u.replace('/upload/','/upload/fl_attachment/');
+  else if(u.indexOf('/storage/v1/object/')>=0)u+=(u.indexOf('?')<0?'?':'&')+'download';
+  toast('جاري التنزيل…');window.open(u,'_blank')};
+var _pm=postMenu;postMenu=function(id){
+  _pm.apply(this,arguments);
+  var p=find(id),box=document.querySelector('#sheet .spn');
+  var isVid=(p&&(p.media_type==='video'||p.kind==='reel'))||document.querySelector('.ri[data-pid="'+id+'"] video');
+  if(box&&isVid)box.insertAdjacentHTML('beforeend','<button class=pmi onclick="dlVideo(\''+id+'\')"><span style="font-size:20px">⬇️</span><span>تنزيل الفيديو</span></button>')};
+}catch(e){console.warn('update patch',e)}})();
+</script>
 </body></html>
