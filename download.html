@@ -1,97 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تحميل تطبيق نوفارا</title>
-<meta name="theme-color" content="#e0286f">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حمّل نوفارا</title>
+<meta property="og:title" content="نوفارا — محتواك إله قيمة">
+<meta property="og:description" content="ريلز، دردشة، غرف صوتية، وهدايا من متابعينك.">
+<meta property="og:image" content="https://mahmoudpoiiop-cmd.github.io/novara/icon-512.png">
 <style>
-  :root{
-    --sun:#ff9a3c; --rose:#e0286f; --dusk:#4a1d96;
-    --ink:#120a26; --ink-2:#1d1238; --line:#3a2766;
-    --gold:#ffc928; --gold-deep:#f0a500; --text:#f6efff; --muted:#b9a8dd;
-  }
-  *{box-sizing:border-box;margin:0}
-  html,body{min-height:100%}
-  body{
-    font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    color:var(--text);
-    background:linear-gradient(165deg,var(--sun) 0%,var(--rose) 42%,var(--dusk) 100%) fixed;
-    display:flex;justify-content:center;padding:28px 16px 40px;
-    line-height:1.7;
-  }
-  main{width:100%;max-width:440px}
-  .card{
-    background:var(--ink);
-    border:1px solid var(--line);
-    border-radius:26px;
-    padding:30px 22px 26px;
-    text-align:center;
-  }
-  .logo{width:104px;height:104px;border-radius:24px;display:block;margin:0 auto 16px}
-  h1{font-size:2rem;font-weight:800;letter-spacing:.02em}
-  .tag{color:var(--muted);margin-top:2px}
-  .dl{
-    display:block;margin:26px 0 8px;
-    background:linear-gradient(180deg,var(--gold) 0%,var(--gold-deep) 100%);
-    color:#2a1700;text-decoration:none;
-    font-size:1.35rem;font-weight:800;
-    padding:17px 20px;border-radius:18px;
-    box-shadow:0 8px 26px rgba(255,201,40,.28);
-    transition:transform .15s ease;
-  }
-  .dl:active{transform:scale(.98)}
-  .dl:focus-visible{outline:3px solid #fff;outline-offset:3px}
-  .meta{color:var(--muted);font-size:.9rem}
-  h2{font-size:1.1rem;font-weight:800;margin:30px 0 12px;text-align:right}
-  ol{list-style:none;padding:0;text-align:right;counter-reset:s}
-  li{
-    counter-increment:s;position:relative;
-    background:var(--ink-2);border:1px solid var(--line);
-    border-radius:16px;padding:13px 54px 13px 14px;margin-bottom:10px;
-  }
-  li::before{
-    content:counter(s);position:absolute;right:14px;top:50%;transform:translateY(-50%);
-    width:28px;height:28px;border-radius:50%;
-    background:var(--rose);color:#fff;font-weight:800;
-    display:grid;place-items:center;font-size:.95rem;
-  }
-  li b{color:var(--gold)}
-  .note{
-    margin-top:18px;text-align:right;font-size:.92rem;color:var(--muted);
-    border-right:3px solid var(--rose);padding-right:12px;
-  }
-  footer{margin-top:18px;text-align:center;font-size:.85rem;color:rgba(255,255,255,.8)}
-  footer a{color:#fff}
-  @media (prefers-reduced-motion:reduce){.dl{transition:none}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;color:#fff;background:linear-gradient(170deg,#3a1580,#120630 55%,#080316);min-height:100vh;text-align:center;padding:32px 18px 40px}
+.w{max-width:430px;margin:auto}
+img{width:116px;height:116px;border-radius:28px;box-shadow:0 0 45px rgba(255,205,60,.45)}
+h1{font-size:34px;letter-spacing:6px;color:#ffcd3c;margin-top:16px}
+h2{font-size:21px;margin:6px 0 22px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.f div{background:rgba(255,255,255,.08);border-radius:16px;padding:14px 8px;font-size:14px}
+.f b{display:block;font-size:28px;margin-bottom:4px}
+.btn{display:block;background:linear-gradient(135deg,#ffe27a,#ffb300);color:#3a2300;text-decoration:none;font-weight:800;font-size:22px;padding:18px;border-radius:50px;animation:p 1.6s infinite}
+@keyframes p{50%{transform:scale(1.04)}}
+small{display:block;color:#b9b0d8;margin-top:10px}
+.s{text-align:right;background:rgba(255,255,255,.06);border:1px solid rgba(255,205,60,.35);border-radius:20px;padding:16px;margin-top:24px}
+.s h3{font-size:17px;color:#ffcd3c;margin-bottom:10px}
+.s li{margin:0 20px 10px 0;line-height:1.7;font-size:15px}
 </style>
 </head>
 <body>
-<main>
-  <div class="card">
-    <img class="logo" src="icon-192.png" alt="شعار نوفارا">
-    <h1>NOVARA</h1>
-    <p class="tag">عالمك كله في مكان واحد</p>
-
-    <a class="dl" href="https://github.com/mahmoudpoiiop-cmd/novara/releases/latest">تحميل التطبيق</a>
-    <p class="meta">أندرويد، حوالي 1.7 ميغا</p>
-
-    <h2>كيف أنزّله؟</h2>
-    <ol>
-      <li>اضغط <b>تحميل التطبيق</b>، ومن الصفحة اللي بتفتح انزل لقسم <b>Assets</b> واضغط على الملف اللي آخره <b>.apk</b></li>
-      <li>افتح الملف بعد ما ينزل. إذا طلب إذن، اضغط <b>الإعدادات</b> وفعّل <b>السماح من هذا المصدر</b></li>
-      <li>اضغط <b>تثبيت</b>. إذا ظهر تحذير Play Protect اختار <b>تثبيت على أي حال</b></li>
-      <li>افتح <b>نوفارا</b> من شاشة جوالك وسجّل دخولك</li>
-    </ol>
-
-    <p class="note">التطبيق من خارج متجر Google Play، لهيك أندرويد بيعرض هالتحذيرات. هي إجراء عادي لأي تطبيق بينزل مباشرة.</p>
+<div class="w">
+  <img src="icon-512.png" alt="NOVARA">
+  <h1>NOVARA</h1>
+  <h2>محتواك إله قيمة ✨</h2>
+  <div class="f">
+    <div><b>🎬</b>ريلز ومنشورات</div>
+    <div><b>🎙️</b>غرف صوتية</div>
+    <div><b>🎁</b>هدايا من متابعينك</div>
+    <div><b>💬</b>دردشة ومكالمات</div>
   </div>
-  <footer>
-    ما عم يفتح التطبيق؟ جرّب تفتح هالصفحة من <b>Chrome</b>.<br>
-    <a href="index.html">فتح نوفارا على المتصفح</a>
-  </footer>
-</main>
+  <a class="btn" href="https://github.com/mahmoudpoiiop-cmd/novara/releases/latest/download/novara.apk">⬇️ حمّل التطبيق</a>
+  <small>لأجهزة أندرويد • مجاني</small>
+  <div class="s">
+    <h3>خطوات التثبيت</h3>
+    <ol>
+      <li>اكبس «حمّل التطبيق».</li>
+      <li>إذا طلعت رسالة «قد يكون هذا الملف ضاراً»، فهي رسالة بتطلع لأي تطبيق من خارج متجر Play. اختار <b>«التنزيل على أي حال»</b>.</li>
+      <li>افتح الملف <b>novara.apk</b> من التنزيلات.</li>
+      <li>إذا طلب الجوال، اسمح بالتثبيت من هذا المصدر، ثم اكبس <b>تثبيت</b>.</li>
+    </ol>
+  </div>
+  <small>حمّل نوفارا من هذه الصفحة الرسمية فقط.</small>
+</div>
 </body>
 </html>
