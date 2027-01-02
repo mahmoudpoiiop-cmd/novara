@@ -5047,4 +5047,21 @@ function adm(){var b=document.getElementById('bcbtn');if(!b||document.getElement
 new MutationObserver(adm).observe(document.body,{childList:true,subtree:true});
 }catch(e){console.warn('currency patch',e)}})();
 </script>
+<script>
+/* TURN relay for calls and voice rooms */
+(function(){try{
+var N=window.RTCPeerConnection;if(!N)return;
+var TURN={urls:['turn:free.expressturn.com:3478?transport=udp','turn:free.expressturn.com:3478?transport=tcp'],username:'000000002114257899',credential:'zymg2GCG3W/N2SnvC121gKVPNAY='};
+var W=function(cfg,c){cfg=Object.assign({},cfg||{});cfg.iceServers=(cfg.iceServers||[{urls:'stun:stun.l.google.com:19302'}]).concat([TURN]);return new N(cfg,c)};
+W.prototype=N.prototype;if(N.generateCertificate)W.generateCertificate=N.generateCertificate.bind(N);
+window.RTCPeerConnection=W;
+/* admin: check that the relay answers */
+window.turnTest=async function(){toast('جاري فحص TURN…');var pc=new N({iceServers:[TURN],iceTransportPolicy:'relay'}),done=false;
+  var end=function(ok){if(done)return;done=true;pc.close();toast(ok?'TURN شغال ✅':'TURN ما رد ❌ تأكد من كلمة السر')};
+  pc.onicecandidate=function(e){if(e.candidate&&e.candidate.candidate.indexOf(' relay ')>0)end(true)};
+  pc.createDataChannel('t');await pc.setLocalDescription(await pc.createOffer());setTimeout(function(){end(false)},9000)};
+new MutationObserver(function(){var b=document.getElementById('bcbtn');if(!b||document.getElementById('tnbtn'))return;
+  var n=b.cloneNode(false);n.id='tnbtn';n.textContent='📡 فحص TURN';n.onclick=function(){turnTest()};b.insertAdjacentElement('afterend',n)}).observe(document.body,{childList:true,subtree:true});
+}catch(e){console.warn('turn patch',e)}})();
+</script>
 </body></html>
