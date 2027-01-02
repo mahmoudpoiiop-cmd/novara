@@ -3729,7 +3729,9 @@ function paint(){
 function msgEl(m){const d=document.createElement('div');
  if(m.k==='g'){d.className='vf-g';d.textContent=(m.n==='أنت'?'أنت':m.n)+' أهدى '+m.t+' 🎁'}
  else if(m.k==='s'){d.className='vf-s';d.textContent=m.t}
- else{d.className='vf-m'+(m.me?' me':'');const b=document.createElement('b');b.textContent=m.n;d.appendChild(b);d.appendChild(document.createTextNode(m.t))}
+ else{d.className='vf-m'+(m.me?' me':'');const b=document.createElement('b');b.textContent=m.n;d.appendChild(b);
+  if(String(m.t).indexOf('image::https://oqxanfodqnogmihztavl.supabase.co/storage/v1/object/public/media/')===0){const g=document.createElement('img');g.className='vf-img';g.src=String(m.t).slice(7);g.onclick=function(){if(window.imgView){imgView(g.src);const v=document.getElementById('imgv');if(v)v.style.zIndex=2147483000}};d.appendChild(g)}
+  else d.appendChild(document.createTextNode(m.t))}
  return d}
 window.vfAdd=function(k,n,t,me){
  const m={k,n,t,me:!!me};chat.push(m);if(chat.length>150)chat.shift();
@@ -5063,5 +5065,41 @@ window.turnTest=async function(){toast('جاري فحص TURN…');var pc=new N({
 new MutationObserver(function(){var b=document.getElementById('bcbtn');if(!b||document.getElementById('tnbtn'))return;
   var n=b.cloneNode(false);n.id='tnbtn';n.textContent='📡 فحص TURN';n.onclick=function(){turnTest()};b.insertAdjacentElement('afterend',n)}).observe(document.body,{childList:true,subtree:true});
 }catch(e){console.warn('turn patch',e)}})();
+</script>
+<style>.cml .stki{width:150px;height:150px;object-fit:contain;display:block}.cml .stk{transform:scale(1.5);transform-origin:top right;margin:0 0 44px 44px;display:inline-block}
+#cmstk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:230px;overflow:auto;margin-top:8px}#cmstk button{margin:0;padding:6px;background:none;border:0}#cmstk img{width:80px;height:80px;object-fit:contain}
+.vf-img{display:block;max-width:180px;max-height:220px;border-radius:12px;margin-top:4px}</style>
+<input type=file id=vfpic accept="image/*" style="display:none">
+<script>
+/* big stickers in comments + photos in voice room chat */
+(function(){try{
+function stickers(){document.querySelectorAll('.cml').forEach(function(box){
+  var w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),n,list=[];
+  while((n=w.nextNode()))if(n.nodeValue.indexOf('sticker::')>=0)list.push(n);
+  list.forEach(function(n){var m=n.nodeValue.match(/^([\s\S]*?)(sticker::\S+)\s*$/);if(!m)return;
+    var s=document.createElement('span');s.innerHTML=stkH(m[2]);var i=s.querySelector('img');if(i)i.removeAttribute('onclick');
+    n.parentNode.insertBefore(document.createTextNode(m[1]),n);n.parentNode.replaceChild(s,n)})})}
+window.cmStick=function(b){var i=document.getElementById('cmi');if(!i)return;var old=i.value;i.value=b;var p=document.getElementById('cmstk');if(p)p.remove();cmSend();if(i.isConnected)i.value=old};
+window.cmStkOpen=async function(){var i=document.getElementById('cmi');if(!i)return;var p=document.getElementById('cmstk');if(p){p.remove();return}
+  p=document.createElement('div');p.id='cmstk';i.parentNode.parentNode.insertBefore(p,i.parentNode.nextSibling);
+  function put(html,body){var b=document.createElement('button');b.type='button';b.innerHTML=html;b.onclick=function(){cmStick(body)};p.appendChild(b)}
+  STK.forEach(function(s,k){put(stkB(s),'sticker::b:'+k)});
+  try{(await stkLoad()).forEach(function(x){put('<img src="'+esc(x.url)+'">','sticker::u:'+x.url)})}catch(e){}};
+function cmBtn(){var i=document.getElementById('cmi');if(!i||document.getElementById('cmsb'))return;
+  var b=document.createElement('button');b.id='cmsb';b.type='button';b.className='g';b.textContent='🎨';b.onclick=cmStkOpen;i.parentNode.insertBefore(b,i)}
+var inp=document.getElementById('vfpic');
+function shrink(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){var k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej()},'image/jpeg',.7)};
+  im.onerror=rej;im.src=u})}
+inp.onchange=async function(){var f=inp.files&&inp.files[0];if(!f||!VR.room||!VR.ch)return;var ch=VR.ch;
+  try{toast('جاري إرسال الصورة…');var b=await shrink(f),path=me.id+'/room_'+Date.now()+'.jpg';
+    var u=await sb.storage.from('media').upload(path,b,{contentType:'image/jpeg'});if(u.error)throw u.error;
+    if(VR.ch!==ch)return;var t='image::'+sb.storage.from('media').getPublicUrl(path).data.publicUrl,nm=myNm();
+    ch.send({type:'broadcast',event:'ctl',payload:{t:'msg',n:nm.slice(0,30),txt:t}});vfAdd('m',nm,t,true)
+  }catch(e){toast('ما انرسلت الصورة')}};
+function vfBtn(){var i=document.getElementById('vfIn');if(!i||document.getElementById('vfpb'))return;
+  var b=document.createElement('button');b.id='vfpb';b.type='button';b.textContent='📷';b.style.cssText='width:auto;margin:0 4px;padding:8px 10px';b.onclick=function(){inp.value='';inp.click()};i.parentNode.insertBefore(b,i)}
+new MutationObserver(function(){cmBtn();vfBtn();stickers()}).observe(document.body,{childList:true,subtree:true});
+}catch(e){console.warn('sticker patch',e)}})();
 </script>
 </body></html>
